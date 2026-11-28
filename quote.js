@@ -4,7 +4,7 @@
 var CFG={
   rate:164,               /* fallback birr per dollar, used only when the live CBE rate cannot be read */
   deposit:.5, rush:.15,   /* discounts come from the plan cards in index.html (the crossed-out price vs the price shown) */
-  rateUrl:'/.netlify/functions/rate',
+  rateUrl:'/api/rate',
   hide:['wa'],            /* platforms to hide for now. Remove 'wa' when you have a WhatsApp number */
   addons:[
     {g:'Pages and content',id:'page',n:'Extra pages',d:'Beyond what your plan includes',p:40,max:12,u:'page',self:'I will add more pages myself'},

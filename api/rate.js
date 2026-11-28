@@ -1,7 +1,7 @@
 /* Reads the Commercial Bank of Ethiopia USD selling rate and returns it as JSON:
    { rate, source, checkedAt, bankUpdated }  or  { rate: null } when it cannot be read.
    The site then shows its fallback rate and says it is approximate.
-   Open /.netlify/functions/rate after you deploy to check what it returns. */
+   Vercel serverless function at /api/rate. Open it in your browser after you deploy to check what it returns. */
 const SOURCES = [
   'https://combanketh.et/cbeapi/daily-exchange-rates/',
   'https://combanketh.et/exchange-rates'
@@ -40,18 +40,20 @@ async function read(url){
   } finally { clearTimeout(t); }
 }
 
-exports.handler = async () => {
-  const head = { 'content-type': 'application/json', 'cache-control': 'public, max-age=600' };
-  if (cache && Date.now() - cache.t < 600000) return { statusCode: 200, headers: head, body: JSON.stringify(cache.v) };
+module.exports = async (req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  if (cache && Date.now() - cache.t < 600000) { res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=300'); return res.status(200).send(JSON.stringify(cache.v)); }
   for (const url of SOURCES) {
     try {
       const r = await read(url);
       if (r && r.rate > 50 && r.rate < 500) {
         const v = { rate: r.rate, source: 'Commercial Bank of Ethiopia', checkedAt: new Date().toISOString(), bankUpdated: r.bankUpdated };
         cache = { t: Date.now(), v };
-        return { statusCode: 200, headers: head, body: JSON.stringify(v) };
+        res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=300');
+        return res.status(200).send(JSON.stringify(v));
       }
     } catch (e) { /* try the next source */ }
   }
-  return { statusCode: 200, headers: { ...head, 'cache-control': 'public, max-age=120' }, body: JSON.stringify({ rate: null }) };
+  res.setHeader('Cache-Control', 's-maxage=120');
+  return res.status(200).send(JSON.stringify({ rate: null }));
 };
