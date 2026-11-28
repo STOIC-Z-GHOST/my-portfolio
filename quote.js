@@ -63,7 +63,7 @@ var off=$('.offer');
 if(off){var bb=document.createElement('p');bb.className='qb-or reveal';bb.innerHTML='Want to see the price move as you pick? <button type="button" class="qb-link" data-go="3:1">Build your own quote</button>';off.after(bb)}
 if(CFG.hide.indexOf('wa')>-1)document.querySelectorAll('.contact-row a[href*="wa.me"]').forEach(function(a){a.hidden=true});
 
-var FX={rate:CFG.rate,live:0,at:''};
+var FX={rate:CFG.rate,live:0,at:'',via:''};
 function etbR(u){var e=u*FX.rate,s=e>=50000?500:100;return (Math.round(e/s)*s).toLocaleString()}
 function money(u){return S.cur==='USD'?'$'+Math.round(u).toLocaleString():etbR(u)+' ETB'}
 function fxAt(){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(FX.at))+' Addis time'}catch(e){return FX.at}}
@@ -72,6 +72,7 @@ function applyFx(){
   T.forEach(function(t){if(t.sm&&t.usd)t.sm.textContent=etbR(t.now)+' ETB'+(t.from?'+':'')});
   document.querySelectorAll('[data-etb]').forEach(function(e){e.textContent=etbR(+e.dataset.etb)});
   var f=$('#fx');if(f)f.textContent=FX.live?'Birr prices use '+fxText():'ETB prices are '+fxText();
+  if(f&&FX.live&&FX.via==='allratestoday'){var al=document.createElement('a');al.href='https://allratestoday.com/';al.target='_blank';al.rel='noopener noreferrer';al.textContent=' Rates via AllRatesToday.';f.appendChild(al)}
   if(dlg&&dlg.open)paint();
 }
 function calc(){
@@ -237,7 +238,7 @@ function rec2(max){
   say('Closest fit: '+best.lv+', '+best.n+(best.now>max?' (a little above your budget, but it is the smallest one)':'')+', from $'+best.now.toLocaleString()+'.');
   ask([['Choose it',function(){bot.hidden=true;open(best.i,2)}],['Customise it',function(){bot.hidden=true;open(best.i,1)}],['Start over',home]]);
 }
-fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(d&&d.rate>50&&d.rate<500){FX.rate=+d.rate;FX.live=1;FX.at=d.checkedAt||new Date().toISOString()}applyFx()}).catch(applyFx);
+fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(d&&d.rate>50&&d.rate<500){FX.rate=+d.rate;FX.live=1;FX.via=d.via||'';FX.at=d.checkedAt||new Date().toISOString()}applyFx()}).catch(applyFx);
 fab.onclick=function(){bot.hidden=!bot.hidden;if(!bot.hidden&&!started){started=1;say('Hi, I am the Nigat helper. I can point you to a plan or answer quick questions. Anything else, Nahom answers himself.');home()}};
 $('.bot-x',bot).onclick=function(){bot.hidden=true};
 })();
