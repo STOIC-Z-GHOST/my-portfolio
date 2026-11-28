@@ -59,3 +59,34 @@
 .bot-o button:hover{background:rgba(255,176,32,.25)}
 
 @media(max-width:800px){#qb[open]{grid-template-columns:1fr}.qb-rec{position:static;margin:0 1rem 1rem}.qb-main{padding:1.5rem 1rem 1rem}.qb-ch{grid-template-columns:1fr}.qb-row{grid-template-columns:1fr auto}.qb-row .pp{grid-column:1}}
+
+.qb-g{font:700 .8rem 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);margin:1.4rem 0 .4rem}
+.qb-row .self{grid-column:1/-1;justify-self:start;height:auto;min-width:0;padding:4px 10px;font-size:11.5px;border-style:dashed}
+.qb-row .self[aria-pressed=true]{background:var(--ink);color:#fff;border-style:solid}
+.qb-row button:disabled{opacity:.35;cursor:default}
+.qb-l i{font-style:normal;color:var(--muted)}
+.qb-l textarea{display:block;width:100%;margin-top:6px;padding:10px;font:inherit;font-size:13px;border:1px solid var(--border);background:#fff;color:var(--ink);resize:vertical}
+.qb-o{margin-top:1.2rem}
+.qb-b:disabled{opacity:.4;cursor:not-allowed;transform:none;background:var(--bg3);border-color:var(--border)}
+.qb-call{border:1px solid var(--border);padding:1rem;margin-bottom:1rem;background:rgba(255,255,255,.5)}
+.cal{margin:0 0 1rem;max-width:320px}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.cal-h b{font:700 .95rem 'Syne',sans-serif}
+.cal-h button{width:32px;height:32px;border:1px solid var(--ink);background:#fff;font-size:18px;cursor:pointer;color:var(--ink)}
+.cal-h button:disabled{opacity:.3;cursor:default}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-g i{font-style:normal;font-size:10.5px;color:var(--muted);padding:4px 0}
+.cal-g button{aspect-ratio:1;border:1px solid transparent;background:#fff;font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer}
+.cal-g button:hover:not(:disabled){border-color:var(--accent)}
+.cal-g button:disabled{background:transparent;color:var(--muted);opacity:.4;cursor:default}
+.cal-g button.on{background:var(--accent);border-color:var(--accent);font-weight:700}
+.tm{display:flex;align-items:center;gap:.4rem}
+.tm>div{display:flex;flex-direction:column;align-items:center}
+.tm button{width:52px;height:26px;border:1px solid var(--ink);background:#fff;font-size:11px;cursor:pointer;color:var(--ink)}
+.tm output{font:800 1.8rem/1.4 'Syne',sans-serif;color:var(--muted)}
+.tm.set output{color:var(--ink)}
+.tm small{font-size:10px;color:var(--muted)}
+.tm>b{font:800 1.8rem 'Syne',sans-serif;align-self:center;margin-bottom:8px;color:var(--muted)}
+.rc-c{margin-top:.5rem}
+
+.rc-d{color:var(--accent-ink)}
