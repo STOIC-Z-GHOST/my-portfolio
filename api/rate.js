@@ -22,6 +22,9 @@ function sources(){
   }
   list.push({ url: CBE + '/', bank: true });
   list.push({ url: PAGE, bank: true });
+  /* free market-rate data (no key, updated daily). Used only when the bank sources above give nothing */
+  list.push({ url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', via: 'currency-api', market: true });
+  list.push({ url: 'https://latest.currency-api.pages.dev/v1/currencies/usd.json', via: 'currency-api', market: true });
   if (process.env.ALLRATES_KEY) list.push({ url: 'https://allratestoday.com/api/v1/bank-rates/et/cbeth?ccy=USD', key: process.env.ALLRATES_KEY, via: 'allratestoday' });
   return list;
 }
@@ -68,6 +71,7 @@ async function attempt(s){
     if (!res.ok) return out;
     let j; try { j = JSON.parse(text); } catch (e) { out.sample = '[not JSON] ' + out.sample; return out; }   /* pages that load rates with JavaScript have no data to read */
     if (s.via === 'allratestoday' && j && typeof j === 'object' && num(j.sell) !== null) out.hit = { rate: num(j.sell), bankUpdated: j.bank_updated_at || null };
+    else if (s.market) { const m = j && j.usd && num(j.usd.etb); if (m) out.hit = { rate: m, bankUpdated: j.date || null, market: true }; }
     else out.hit = pick(j);
   } catch (e) { out.sample = 'error: ' + (e && e.name === 'AbortError' ? 'timed out after 7s' : e && e.message); }
   finally { clearTimeout(timer); out.ms = Date.now() - t0; }
@@ -80,8 +84,9 @@ module.exports = async (req, res) => {
   if (!debug && cache && Date.now() - cache.t < 600000) { res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=300'); return res.status(200).send(JSON.stringify(cache.v)); }
   const list = sources();
   const results = await Promise.all(list.map(attempt));            /* all at once, so the function stays under 10 seconds */
-  const good = results.find(r => r.hit && r.hit.rate > 50 && r.hit.rate < 500);
-  const v = good ? { rate: good.hit.rate, source: good.via ? 'AllRatesToday (Commercial Bank of Ethiopia board)' : 'Commercial Bank of Ethiopia', via: good.via || null, checkedAt: new Date().toISOString(), bankUpdated: good.hit.bankUpdated } : { rate: null };
+  const ok = r => r.hit && r.hit.rate > 50 && r.hit.rate < 500;
+  const good = results.find(r => ok(r) && !r.hit.market) || results.find(ok);   /* bank rate first, market rate second */
+  const v = good ? { rate: good.hit.rate, kind: good.hit.market ? 'market' : 'bank', source: good.hit.market ? 'Market rate (currency-api)' : good.via ? 'AllRatesToday (Commercial Bank of Ethiopia board)' : 'Commercial Bank of Ethiopia', via: good.via === 'allratestoday' ? 'allratestoday' : null, checkedAt: new Date().toISOString(), bankUpdated: good.hit.bankUpdated } : { rate: null };
   if (debug) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).send(JSON.stringify({ result: v, addisDate: ymd(0), attempts: results.map(r => ({ url: r.url, status: r.status, type: r.type, ms: r.ms, found: r.hit ? r.hit.rate : null, sample: r.sample })) }, null, 2)); }
   if (good) { cache = { t: Date.now(), v }; res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=300'); }
   else res.setHeader('Cache-Control', 's-maxage=120');

@@ -3,6 +3,9 @@
 (function(){
 var CFG={
   rate:164,               /* fallback birr per dollar, used only when the live CBE rate cannot be read */
+  margin:0,               /* percent added to the market rate for bank and exchange-office charges. 0 = show the market rate as it is */
+  rateDate:'28 Nov 2026', /* when you last checked the fallback rate above. Change it whenever you change the rate */
+  marketUrls:['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json','https://latest.currency-api.pages.dev/v1/currencies/usd.json'],
   deposit:.5, rush:.15,   /* discounts come from the plan cards in index.html (the crossed-out price vs the price shown) */
   rateUrl:'/api/rate',
   hide:['wa'],            /* platforms to hide for now. Remove 'wa' when you have a WhatsApp number */
@@ -63,11 +66,16 @@ var off=$('.offer');
 if(off){var bb=document.createElement('p');bb.className='qb-or reveal';bb.innerHTML='Want to see the price move as you pick? <button type="button" class="qb-link" data-go="3:1">Build your own quote</button>';off.after(bb)}
 if(CFG.hide.indexOf('wa')>-1)document.querySelectorAll('.contact-row a[href*="wa.me"]').forEach(function(a){a.hidden=true});
 
-var FX={rate:CFG.rate,live:0,at:'',via:''};
+var FX={rate:CFG.rate,live:0,at:'',via:'',kind:''};
 function etbR(u){var e=u*FX.rate,s=e>=50000?500:100;return (Math.round(e/s)*s).toLocaleString()}
 function money(u){return S.cur==='USD'?'$'+Math.round(u).toLocaleString():etbR(u)+' ETB'}
 function fxAt(){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(FX.at))+' Addis time'}catch(e){return FX.at}}
-function fxText(){return FX.live?'1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB, the Commercial Bank of Ethiopia selling rate, checked '+fxAt()+'.':'about '+Math.round(FX.rate)+' birr per dollar (approximate, the live bank rate could not be read just now).'}
+function fxDay(){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',day:'numeric',month:'short',year:'numeric'}).format(new Date(FX.at))}catch(e){return FX.at}}
+function fxText(){
+  if(FX.live&&FX.kind==='market')return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB, the market rate'+(CFG.margin?' plus '+CFG.margin+'% for bank charges':'')+' on '+fxDay()+'. Banks and exchange offices may charge a little more.';
+  if(FX.live)return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB, the Commercial Bank of Ethiopia selling rate, checked '+fxAt()+'.';
+  return 'about '+Math.round(FX.rate)+' birr per dollar (approximate, set by Nahom on '+CFG.rateDate+').';
+}
 function applyFx(){
   T.forEach(function(t){if(t.sm&&t.usd)t.sm.textContent=etbR(t.now)+' ETB'+(t.from?'+':'')});
   document.querySelectorAll('[data-etb]').forEach(function(e){e.textContent=etbR(+e.dataset.etb)});
@@ -238,7 +246,13 @@ function rec2(max){
   say('Closest fit: '+best.lv+', '+best.n+(best.now>max?' (a little above your budget, but it is the smallest one)':'')+', from $'+best.now.toLocaleString()+'.');
   ask([['Choose it',function(){bot.hidden=true;open(best.i,2)}],['Customise it',function(){bot.hidden=true;open(best.i,1)}],['Start over',home]]);
 }
-fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(d&&d.rate>50&&d.rate<500){FX.rate=+d.rate;FX.live=1;FX.via=d.via||'';FX.at=d.checkedAt||new Date().toISOString()}applyFx()}).catch(applyFx);
+function useRate(rate,kind,at,via){FX.rate=kind==='market'?rate*(1+(CFG.margin||0)/100):rate;FX.live=1;FX.kind=kind||'bank';FX.via=via||'';FX.at=at||new Date().toISOString()}
+function tryMarket(i){
+  if(i>=CFG.marketUrls.length)return Promise.reject();
+  return fetch(CFG.marketUrls[i]).then(function(r){return r.json()}).then(function(d){var e=d&&d.usd&&+d.usd.etb;if(e>50&&e<500){useRate(e,'market',d.date?d.date+'T12:00:00Z':'','')}else throw 0}).catch(function(){return tryMarket(i+1)});
+}
+/* 1) the site's own /api/rate (bank rate, or market rate). 2) the free market data straight from the browser. 3) the fixed fallback in CFG.rate */
+fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(d&&d.rate>50&&d.rate<500)useRate(+d.rate,d.kind==='market'?'market':'bank',d.checkedAt,d.via);else throw 0}).catch(function(){return tryMarket(0)}).then(applyFx,applyFx);
 fab.onclick=function(){bot.hidden=!bot.hidden;if(!bot.hidden&&!started){started=1;say('Hi, I am the Nigat helper. I can point you to a plan or answer quick questions. Anything else, Nahom answers himself.');home()}};
 $('.bot-x',bot).onclick=function(){bot.hidden=true};
 })();
