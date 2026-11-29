@@ -10,8 +10,7 @@ var CFG={
   rateUrl:'/api/rate',
   hide:['wa'],            /* platforms to hide for now. Remove 'wa' when you have a WhatsApp number */
   addons:[
-    {g:'Pages and content',id:'page',n:'Extra pages',d:'Beyond what your plan includes',p:40,max:12,u:'page',self:'I will add more pages myself'},
-    {id:'copy',n:'Copywriting',d:'We write the words, per page',p:25,max:12,u:'page',self:'I will write the text myself'},
+    {g:'Pages',id:'page',n:'Extra pages',d:'Beyond what your plan includes. You send the text and photos',p:40,max:12,u:'page'},
     {id:'photo',n:'Photo and image editing',d:'Tidy and crop what you send',p:50},
     {id:'logo',n:'Logo and colours refresh',d:'A tidy mark and palette',p:70},
     {id:'lang',n:'Amharic + English switch',d:'Visitors pick their language',p:90},
@@ -26,10 +25,11 @@ var CFG={
     {id:'stats',n:'Visitor analytics',d:'See where visitors come from',p:40},
     {id:'acc',n:'Customer accounts',d:'Logins and members-only areas',p:200},
     {g:'Shop',shop:1,id:'chapa',n:'Chapa online payments',d:'Customers pay on the site',p:150},
-    {shop:1,id:'prod',n:'Products added for you',d:'Per batch of 25',p:60,max:20,u:'batch',self:'I want to add as many products as I want'},
+    {shop:1,id:'prod',n:'Products added for you',d:'Per batch of 25. Or add your own in the admin, as many as you like',p:60,max:20,u:'batch',self:'I will add products myself in the admin',selfNote:'Products: you add them yourself in the admin, as many as you like'},
     {shop:1,id:'srch',n:'Product search and filters',d:'Help shoppers find things fast',p:90},
     {shop:1,id:'disc',n:'Discount codes and gift cards',d:'Run offers and sales',p:70},
     {shop:1,id:'ship',n:'Delivery rules by area',d:'Rates by zone or order value',p:90},
+    {shop:1,id:'disp',n:'Delivery team panel',d:'Dispatchers get their own login. You add or remove as many as you need in the admin',p:150},
     {shop:1,id:'wish',n:'Wishlist and order emails',d:'Saved items and automatic order emails',p:60},
     {shop:1,id:'alert',n:'Order alerts',d:'Your team is pinged on every order',p:60},
     {g:'Setup and care',id:'seo',n:'Local Google setup',d:'Google Business Profile and local basics',p:60},
@@ -38,7 +38,7 @@ var CFG={
   ],
   tz:[[-720,'Baker Island'],[-660,'Samoa'],[-600,'Hawaii'],[-540,'Alaska'],[-480,'US Pacific'],[-420,'US Mountain'],[-360,'US Central, Mexico City'],[-300,'US Eastern, Bogota'],[-240,'Atlantic, Caracas'],[-210,'Newfoundland'],[-180,'Brazil, Argentina'],[-120,'Mid-Atlantic'],[-60,'Azores'],[0,'London, Accra, Dakar'],[60,'Central Europe, Lagos'],[120,'Cairo, Johannesburg, Athens'],[180,'Addis Ababa, Nairobi, Riyadh, Moscow'],[210,'Tehran'],[240,'Dubai, Baku'],[270,'Kabul'],[300,'Pakistan, Tashkent'],[330,'India, Sri Lanka'],[345,'Nepal'],[360,'Bangladesh, Almaty'],[390,'Myanmar'],[420,'Bangkok, Jakarta'],[480,'Beijing, Singapore, Perth'],[540,'Tokyo, Seoul'],[570,'Adelaide'],[600,'Sydney, Brisbane'],[660,'Solomon Islands'],[720,'Auckland, Fiji'],[780,'Tonga'],[840,'Kiribati']],
   home:180,               /* your own offset (UTC+3), used to show the call time in Addis time */
-  time:'Small pages take about a week, bigger builds a few weeks. The exact date goes in your fixed quote.',
+  time:'Some projects take a few weeks, others can take months. The exact date goes in your fixed quote.',
   pay:'You get a fixed quote first. A deposit starts the work and the rest is due when it goes live. Pay in birr or dollars.'
 };
 var $=function(s,r){return (r||document).querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -86,7 +86,7 @@ function applyFx(){
 function calc(){
   var t=T[S.t],L=[],M=[],sub=t.usd;
   CFG.addons.forEach(function(a){var q=S.a[a.id]||0;
-    if(S.self[a.id]){L.push([a.n+': you add them yourself',null]);return}
+    if(S.self[a.id]){L.push([a.selfNote||a.n+': you add them yourself',null]);return}
     if(!q)return;var c=q*a.p;
     if(a.m){M.push([a.n,c]);return}
     sub+=c;L.push([a.n+(a.u?' ×'+q:''),c])});
