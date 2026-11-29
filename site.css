@@ -244,3 +244,9 @@ footer a{color:var(--muted);text-decoration:none;transition:color .2s}footer a:h
 .cta-section{border-top:1px solid var(--border)}
 .contact-row a{background:#fff}
 .nav-logo{color:var(--ink)}
+
+/* v14: case-study spots and free preview */
+.spot{margin-top:.5rem;font-size:12px;color:var(--ink);background:rgba(255,176,32,.2);padding:6px 8px;line-height:1.4}
+.spot b{color:var(--accent-ink)}
+.spot[data-spot="taken"]{opacity:.55}.spot[data-spot="taken"] b{text-decoration:none}
+.free{margin-top:.4rem;font-size:12px;color:var(--muted2)}.free::before{content:'\2713  ';color:var(--accent-ink)}
