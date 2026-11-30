@@ -10,32 +10,41 @@ var CFG={
   rateUrl:'/api/rate',
   hide:['wa'],            /* platforms to hide for now. Remove 'wa' when you have a WhatsApp number */
   addons:[
-    {g:'Pages',id:'page',n:'Extra pages',d:'Beyond what your plan includes. You send the text and photos',p:40,max:12,u:'page'},
-    {id:'photo',n:'Photo and image editing',d:'Tidy and crop what you send',p:50},
-    {id:'logo',n:'Logo and colours refresh',d:'A tidy mark and palette',p:70},
-    {id:'lang',n:'Amharic + English switch',d:'Visitors pick their language',p:90},
-    {id:'blog',n:'Blog or news',d:'Share updates, help people find you',p:80},
-    {g:'Features',id:'edit',n:'Edit it yourself',d:'A simple admin for text, photos and prices',p:120},
-    {id:'book',n:'Booking or enquiry form',d:'Requests go straight to your Telegram',p:80},
-    {id:'tgchat',n:'Telegram chat button',d:'Visitors message you in one tap',p:20},
-    {id:'maps',n:'Map and directions',d:'Help local customers find you',p:20},
-    {id:'gall',n:'Gallery or portfolio',d:'Show off your best work',p:60},
-    {id:'rev',n:'Reviews section',d:'Show what customers say',p:40},
-    {id:'news',n:'Newsletter sign-up',d:'Grow a list of customers',p:60},
-    {id:'stats',n:'Visitor analytics',d:'See where visitors come from',p:40},
-    {id:'acc',n:'Customer accounts',d:'Logins and members-only areas',p:200},
-    {g:'Shop',shop:1,id:'chapa',n:'Chapa online payments',d:'Customers pay on the site',p:150},
-    {shop:1,id:'prod',n:'Products added for you',d:'Per batch of 25. Or add your own in the admin, as many as you like',p:60,max:20,u:'batch',self:'I will add products myself in the admin',selfNote:'Products: you add them yourself in the admin, as many as you like'},
-    {shop:1,id:'srch',n:'Product search and filters',d:'Help shoppers find things fast',p:90},
-    {shop:1,id:'disc',n:'Discount codes and gift cards',d:'Run offers and sales',p:70},
-    {shop:1,id:'ship',n:'Delivery rules by area',d:'Rates by zone or order value',p:90},
-    {shop:1,id:'disp',n:'Delivery team panel',d:'Dispatchers get their own login. You add or remove as many as you need in the admin',p:150},
-    {shop:1,id:'wish',n:'Wishlist and order emails',d:'Saved items and automatic order emails',p:60},
-    {shop:1,id:'alert',n:'Order alerts',d:'Your team is pinged on every order',p:60},
-    {g:'Setup and care',id:'seo',n:'Local Google setup',d:'Google Business Profile and local basics',p:60},
-    {id:'dom',n:'Domain, hosting and email setup',d:'Set up in your name',p:50},
-    {id:'care',n:'Monthly care',d:'Updates, backups and small changes',p:25,m:1}
+    {g:'Pages',id:'page',n:'Extra pages',d:'Beyond what your plan includes. You send the text and photos',p:40,max:12,u:'page',f:'landing business store'},
+    {id:'photo',n:'Photo and image editing',d:'Tidy and crop what you send',p:50,f:'landing business store'},
+    {id:'logo',n:'Logo and colours refresh',d:'A tidy mark and palette',p:70,f:'landing business store telegram custom'},
+    {id:'lang',n:'Amharic + English switch',d:'Visitors pick their language',p:90,f:'landing business store custom'},
+    {id:'blog',n:'Blog or news',d:'Share updates, help people find you',p:80,f:'business'},
+    {g:'Features',id:'edit',n:'Edit it yourself',d:'A simple admin for text, photos and prices',p:120,f:'landing business'},
+    {id:'book',n:'Booking or enquiry form',d:'Requests go straight to your Telegram',p:80,f:'landing business'},
+    {id:'tgchat',n:'Telegram chat button',d:'Visitors message you in one tap',p:20,f:'landing business store'},
+    {id:'maps',n:'Map and directions',d:'Help local customers find you',p:20,f:'landing business'},
+    {id:'gall',n:'Gallery or portfolio',d:'Show off your best work',p:60,f:'landing business store'},
+    {id:'rev',n:'Reviews section',d:'Show what customers say',p:40,f:'landing business store'},
+    {id:'news',n:'Newsletter sign-up',d:'Grow a list of customers',p:60,f:'landing business store'},
+    {id:'stats',n:'Visitor analytics',d:'See where visitors come from',p:40,f:'landing business store custom'},
+    {id:'acc',n:'Customer accounts',d:'Logins and members-only areas',p:200,f:'business store'},
+    {g:'Shop and payments',id:'chapa',n:'Chapa online payments',d:'Customers pay online (Telebirr, CBE Birr and cards)',p:150,f:'store custom'},
+    {id:'prod',n:'Product entry service',d:'I add your products for you, per batch of 25 (names, prices, photos). Every store also comes with a product admin where you can add your own',p:60,max:20,u:'batch',f:'store',self:'I will add products myself in the admin (included)',selfNote:'Products: you add them yourself in the admin (included). How many depends on your hosting plan'},
+    {id:'srch',n:'Product search and filters',d:'Help shoppers find things fast',p:90,f:'store'},
+    {id:'disc',n:'Discount codes and gift cards',d:'Run offers and sales',p:70,f:'store'},
+    {id:'ship',n:'Delivery rules by area',d:'Rates by zone or order value',p:90,f:'store'},
+    {id:'disp',n:'Delivery team panel',d:'Dispatchers get their own login. You add or remove them in the admin',p:150,f:'store'},
+    {id:'wish',n:'Wishlist and order emails',d:'Saved items and automatic order emails',p:60,f:'store'},
+    {id:'alert',n:'Order alerts',d:'Your team is pinged on every order',p:60,f:'store'},
+    {g:'Telegram bot',id:'flow',n:'Extra bot flows',d:'One more menu, command or reply path',p:40,max:12,u:'flow',f:'telegram'},
+    {id:'bcast',n:'Broadcast to your customers',d:'Send an announcement to everyone who uses your bot',p:60,f:'telegram'},
+    {g:'Setup and care',id:'seo',n:'Local Google setup',d:'Google Business Profile and local basics',p:60,f:'landing business store'},
+    {id:'dom',n:'Domain, hosting and email setup',d:'Set up in your name',p:50,f:'landing business store telegram custom'},
+    {id:'care',n:'Monthly care',d:'Updates, backups and small changes',p:25,m:1,f:'landing business store telegram custom'}
   ],
+  inc:{ /* what each level already includes, so nothing is charged twice. Levels build on the one below (not custom apps). Edit when you change a card */
+    landing:{1:'tgchat',2:'tgchat rev book',3:'tgchat rev book lang stats'},
+    business:{1:'book maps',2:'book maps edit tgchat',3:'book maps edit tgchat lang seo',4:'book maps edit tgchat lang seo'},
+    store:{1:'chapa',2:'chapa ship disc acc alert',3:'chapa ship disc acc alert',4:'chapa ship disc acc alert'},
+    telegram:{4:'bcast'},
+    custom:{2:'chapa',3:'chapa',4:'chapa'}
+  },
   tz:[[-720,'Baker Island'],[-660,'Samoa'],[-600,'Hawaii'],[-540,'Alaska'],[-480,'US Pacific'],[-420,'US Mountain'],[-360,'US Central, Mexico City'],[-300,'US Eastern, Bogota'],[-240,'Atlantic, Caracas'],[-210,'Newfoundland'],[-180,'Brazil, Argentina'],[-120,'Mid-Atlantic'],[-60,'Azores'],[0,'London, Accra, Dakar'],[60,'Central Europe, Lagos'],[120,'Cairo, Johannesburg, Athens'],[180,'Addis Ababa, Nairobi, Riyadh, Moscow'],[210,'Tehran'],[240,'Dubai, Baku'],[270,'Kabul'],[300,'Pakistan, Tashkent'],[330,'India, Sri Lanka'],[345,'Nepal'],[360,'Bangladesh, Almaty'],[390,'Myanmar'],[420,'Bangkok, Jakarta'],[480,'Beijing, Singapore, Perth'],[540,'Tokyo, Seoul'],[570,'Adelaide'],[600,'Sydney, Brisbane'],[660,'Solomon Islands'],[720,'Auckland, Fiji'],[780,'Tonga'],[840,'Kiribati']],
   home:180,               /* your own offset (UTC+3), used to show the call time in Addis time */
   time:'Some projects take a few weeks, others can take months. The exact date goes in your fixed quote.',
@@ -43,19 +52,20 @@ var CFG={
 };
 var $=function(s,r){return (r||document).querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var T=[],MN=['January','February','March','April','May','June','July','August','September','October','November','December'],now=new Date();
-var S={cur:'USD',t:0,a:{},self:{},rush:0,other:'',step:1,name:'',note:'',mode:'est',date:'',tm:[0,0,0],tset:0,tz:'',cy:now.getFullYear(),cm:now.getMonth()};
+var S={sheet:0,cur:'USD',t:0,a:{},self:{},rush:0,other:'',step:1,name:'',note:'',mode:'est',date:'',tm:[0,0,0],tset:0,tz:'',cy:now.getFullYear(),cm:now.getMonth()};
 var bo=-now.getTimezoneOffset();CFG.tz.forEach(function(z){if(z[0]===bo)S.tz=String(bo)});
 
 function tzl(m){var a=Math.abs(m);return 'UTC'+(m<0?'−':'+')+Math.floor(a/60)+(a%60?':'+('0'+a%60).slice(-2):'')}
 function p2(n){return ('0'+n).slice(-2)}
 
+function kd(br){return /Landing/.test(br)?'landing':/Business/.test(br)?'business':/Telegram/.test(br)?'telegram':/Store/.test(br)?'store':'custom'}
 document.querySelectorAll('.branch').forEach(function(b){
   var br=$('summary h3',b).textContent;
   b.querySelectorAll('.tier').forEach(function(el){
     var pr=$('.pr',el).cloneNode(true);pr.querySelectorAll('s,small').forEach(function(x){x.remove()});
     var tx=pr.textContent,m=tx.match(/\$([\d,]+)/);
     var sp=$('.pr s',el),ls=sp&&sp.textContent.match(/\$([\d,]+)/),lp=ls?+ls[1].replace(/,/g,''):(m?+m[1].replace(/,/g,''):0),nw=m?+m[1].replace(/,/g,''):0;
-    var o={br:br,lv:$('.lvl',el).textContent,n:$('h4',el).textContent,usd:lp,now:nw,off:ls&&lp?Math.round((1-nw/lp)*100)/100:0,sm:$('.pr small',el),from:/\+|from/i.test(tx),i:T.length};
+    var o={br:br,lv:$('.lvl',el).textContent,n:$('h4',el).textContent,usd:lp,now:nw,off:ls&&lp?Math.round((1-nw/lp)*100)/100:0,sm:$('.pr small',el),from:/\+|from/i.test(tx),i:T.length,k:kd(br),l:+$('.lvl',el).textContent.replace(/\D/g,'')};
     T.push(o);
     var d=document.createElement('div');d.className='tier-act';
     d.innerHTML='<button type="button" class="qb-b main" data-go="'+o.i+':2">Choose</button>'+(o.usd?'<button type="button" class="qb-b" data-go="'+o.i+':1">Customise</button>':'');
@@ -83,14 +93,15 @@ function applyFx(){
   if(f&&FX.live&&FX.via==='allratestoday'){var al=document.createElement('a');al.href='https://allratestoday.com/';al.target='_blank';al.rel='noopener noreferrer';al.textContent=' Rates via AllRatesToday.';f.appendChild(al)}
   if(dlg&&dlg.open)paint();
 }
+function inc(a,t){return (' '+((CFG.inc[t.k]||{})[t.l]||'')+' ').indexOf(' '+a.id+' ')>-1}
 function calc(){
   var t=T[S.t],L=[],M=[],sub=t.usd;
-  CFG.addons.forEach(function(a){var q=S.a[a.id]||0;
-    if(S.self[a.id]){L.push([a.selfNote||a.n+': you add them yourself',null]);return}
+  CFG.addons.forEach(function(a){if(a.f.indexOf(t.k)<0||inc(a,t))return;var q=S.a[a.id]||0;
+    if(S.self[a.id]){L.push([a.selfNote||a.n+': you add them yourself',null,a.id]);return}
     if(!q)return;var c=q*a.p;
-    if(a.m){M.push([a.n,c]);return}
-    sub+=c;L.push([a.n+(a.u?' ×'+q:''),c])});
-  if(S.other.trim())L.push(['Other: '+S.other.trim(),null]);
+    if(a.m){M.push([a.n,c,a.id]);return}
+    sub+=c;L.push([a.n+(a.u?' ×'+q:''),c,a.id])});
+  if(S.other.trim())L.push(['Other: '+S.other.trim(),null,'other']);
   var dc=t.usd?sub*t.off:0,net=sub-dc,r=S.rush?net*CFG.rush:0,tot=net+r;
   return{t:t,L:L,M:M,dc:dc,r:r,tot:tot,dep:tot*CFG.deposit};
 }
@@ -117,9 +128,11 @@ function summary(){
 }
 
 var dlg=document.createElement('dialog');dlg.id='qb';dlg.setAttribute('aria-label','Build your quote');
-dlg.innerHTML='<button class="qb-x" type="button" aria-label="Close">×</button><div class="qb-main"><ol class="qb-steps"><li data-s="1">1 Build</li><li data-s="2">2 Your details</li><li data-s="3">3 Send</li></ol><div class="qb-body"></div></div><aside class="qb-rec" aria-live="polite"></aside>';
+dlg.innerHTML='<button class="qb-x" type="button" aria-label="Close">×</button><div class="qb-main"><ol class="qb-steps"><li data-s="1">1 Build</li><li data-s="2">2 Your details</li><li data-s="3">3 Send</li></ol><div class="qb-body"></div></div><div class="qb-scrim"></div><aside class="qb-rec" aria-live="polite"><div class="rc-sheet" id="rc-sheet"></div><div class="rc-bar"><button type="button" class="rc-tog" aria-expanded="false" aria-controls="rc-sheet"><span class="rc-lab">Estimate</span><b class="rc-bt"></b><small class="rc-bd"></small><i aria-hidden="true">⌃</i></button><button type="button" class="qb-b rc-back" hidden>Back</button><button type="button" class="qb-b main rc-go" hidden>Next</button></div></aside>';
 document.body.appendChild(dlg);
-var body=$('.qb-body',dlg),rec=$('.qb-rec',dlg);
+var body=$('.qb-body',dlg),rec=$('.rc-sheet',dlg);
+function setSheet(v){S.sheet=v;dlg.classList.toggle('sheet-open',!!v);var t=$('.rc-tog',dlg);if(t)t.setAttribute('aria-expanded',!!v)}
+function syncBar(){var go=$('.rc-go',dlg),bk=$('.rc-back',dlg),nx=$('.qb-nav .main',body),pv=$('.qb-nav [data-step]:not(.main)',body);if(!go)return;go.hidden=!nx;if(nx){go.textContent=nx.dataset.short||'Next';go.disabled=nx.disabled}bk.hidden=!pv;if(pv)bk.dataset.step=pv.dataset.step}
 
 function calHTML(){
   var y=S.cy,m=S.cm,lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),td=new Date(now.getFullYear(),now.getMonth(),now.getDate()),atMin=y===td.getFullYear()&&m===td.getMonth();
@@ -149,22 +162,23 @@ function render(){
     h+='</optgroup></select></label>';
     if(!t.usd)h+='<p class="qb-note">This level is quoted per project. Choose it and we will talk through what you need.</p>';
     else{
-      var shopOk=!/Landing|Business/.test(t.br);
-      CFG.addons.forEach(function(a){
-        if(a.shop&&!shopOk)return;
-        if(a.g)h+=(h.indexOf('qb-row')>-1?'</div>':'')+'<h4 class="qb-g">'+a.g+'</h4><div class="qb-add">';
+      var vis=[],grp='',lg='';
+      CFG.addons.forEach(function(a){if(a.g)grp=a.g;if(a.f.indexOf(t.k)>-1)vis.push([a,grp])});
+      vis.forEach(function(v){var a=v[0];
+        if(v[1]!==lg){h+=(lg?'</div>':'')+'<h4 class="qb-g">'+v[1]+'</h4><div class="qb-add">';lg=v[1]}
+        if(inc(a,t)){h+='<div class="qb-row inc" data-a="'+a.id+'"><div><b>'+a.n+'</b><small>Already in your plan</small></div><span class="ck">✓ Included</span></div>';return}
         h+='<div class="qb-row" data-a="'+a.id+'"><div><b>'+a.n+'</b><small>'+a.d+'</small></div><span class="pp">+$'+a.p+(a.u?' / '+a.u:a.m?' / month':'')+'</span>'+
         (a.max?'<span class="st"><button type="button" data-d="-1" aria-label="Less">−</button><output>0</output><button type="button" data-d="1" aria-label="More">+</button></span>':'<button type="button" class="tg" aria-pressed="false">Add</button>')+
         (a.self?'<button type="button" class="self" data-self="1" aria-pressed="false">'+a.self+'</button>':'')+'</div>'});
       h+='</div><label class="qb-l qb-o">Something not listed? Tell me<input id="qb-other" maxlength="120" value="'+esc(S.other)+'" placeholder="e.g. an online menu with photos"></label>'+
         '<label class="qb-chk"><input type="checkbox" id="qb-rush"'+(S.rush?' checked':'')+'> Faster delivery (+'+Math.round(CFG.rush*100)+'%)</label>'}
-    h+='<div class="qb-nav"><span></span><button type="button" class="qb-b main" data-step="2">Next: your details</button></div>';
+    h+='<div class="qb-nav"><span></span><button type="button" class="qb-b main" data-step="2" data-short="Next">Next: your details</button></div>';
   }else if(S.step===2){
     h='<h3>Your details</h3><label class="qb-l">Your name <i>(required)</i><input id="qb-n" autocomplete="name" value="'+esc(S.name)+'"></label>'+
       '<div class="qb-ch"><button type="button" class="qb-card'+(S.mode==='est'?' on':'')+'" data-mode="est"><b>Just send my estimate</b><small>Nahom replies in chat</small></button><button type="button" class="qb-card'+(S.mode==='call'?' on':'')+'" data-mode="call"><b>Book a call</b><small>Pick a date and time</small></button></div>';
     if(S.mode==='call')h+='<div class="qb-call"><label class="qb-l">Your time zone <i>(required)</i>'+tzHTML()+'</label><div class="cal" id="qb-cal">'+calHTML()+'</div><div class="qb-l">Time <i>(required, 24-hour clock)</i><div id="qb-tm">'+timeHTML()+'</div></div></div>';
     h+='<label class="qb-l">Anything else? <i>(optional)</i><textarea id="qb-note" rows="2" maxlength="300">'+esc(S.note)+'</textarea></label><p class="qb-note" id="qb-hint"></p>'+
-      '<div class="qb-nav"><button type="button" class="qb-b" data-step="1">Back</button><button type="button" class="qb-b main" id="qb-go" data-step="3">Send my estimate</button></div>';
+      '<div class="qb-nav"><button type="button" class="qb-b" data-step="1">Back</button><button type="button" class="qb-b main" id="qb-go" data-step="3" data-short="Send">Send my estimate</button></div>';
   }else{
     var pl=[['tg','Telegram','Fastest. Your estimate is copied, just paste it',/t\.me/],['ms','Messenger','Your estimate is copied, just paste it',/m\.me/],['em','Email','Opens your email app with it filled in',/^mailto:/],['wa','WhatsApp','Opens WhatsApp with it filled in',/wa\.me/]];
     h='<h3>Where should we send it?</h3><p class="qb-note">Pick the one you use most. Nahom replies there.</p><div class="qb-ch">';
@@ -173,25 +187,28 @@ function render(){
   }
   body.innerHTML=h;paint();ok();
 }
-function ok(){var b=$('#qb-go'),m=missing(),hn=$('#qb-hint');if(!b)return;b.disabled=!!m.length;if(hn)hn.textContent=m.length?'Still needed: '+m.join(', ')+'.':''}
+function ok(){var b=$('#qb-go'),m=missing(),hn=$('#qb-hint');if(b){b.disabled=!!m.length;if(hn)hn.textContent=m.length?'Still needed: '+m.join(', ')+'.':''}syncBar()}
 function paint(){
   var c=calc();
-  CFG.addons.forEach(function(a){var r=$('[data-a="'+a.id+'"]',body);if(!r)return;var q=S.a[a.id]||0,sf=S.self[a.id];
+  CFG.addons.forEach(function(a){var r=$('[data-a="'+a.id+'"]',body);if(!r||r.classList.contains('inc'))return;var q=S.a[a.id]||0,sf=S.self[a.id];
     var o=$('output',r);if(o)o.textContent=q;var b=$('.tg',r);if(b){b.setAttribute('aria-pressed',!!q);b.textContent=q?'Added':'Add'}
     var sb=$('.self',r);if(sb)sb.setAttribute('aria-pressed',!!sf);
     r.querySelectorAll('.st button').forEach(function(x){x.disabled=!!sf});r.classList.toggle('on',!!(q||sf))});
-  var h='<div class="rc-h"><b>Your estimate</b><span class="cur"><button type="button" data-cur="USD" class="'+(S.cur==='USD'?'on':'')+'">USD</button><button type="button" data-cur="ETB" class="'+(S.cur==='ETB'?'on':'')+'">ETB</button></span></div>';
-  h+='<div class="rc-l"><span>'+esc(c.t.lv+' '+c.t.n)+'</span><span>'+(c.t.usd?money(c.t.usd):'Custom')+'</span></div>';
-  c.L.forEach(function(l){h+='<div class="rc-l"><span>'+esc(l[0])+'</span><span>'+(l[1]===null?'':money(l[1]))+'</span></div>'});
-  if(c.dc)h+='<div class="rc-l rc-d"><span>Launch offer, '+Math.round(c.t.off*100)+'% off</span><span>−'+money(c.dc)+'</span></div>';
-  if(c.r)h+='<div class="rc-l"><span>Faster delivery</span><span>'+money(c.r)+'</span></div>';
-  if(c.t.usd){h+='<div class="rc-t"><span>Total'+(c.t.from?' (from)':'')+'</span><b>'+money(c.tot)+'</b></div><div class="rc-l"><span>Deposit to start</span><span>'+money(c.dep)+'</span></div>';
-    c.M.forEach(function(l){h+='<div class="rc-l"><span>'+esc(l[0])+'</span><span>'+money(l[1])+' / month</span></div>'})}
+  var x=function(id,n){return id?'<button type="button" class="rc-x" data-rm="'+id+'" aria-label="Remove '+esc(n)+'">×</button>':''};
+  var h='<div class="rc-top"><b>Your estimate</b><span class="cur"><button type="button" data-cur="USD" class="'+(S.cur==='USD'?'on':'')+'">USD</button><button type="button" data-cur="ETB" class="'+(S.cur==='ETB'?'on':'')+'">ETB</button></span><button type="button" class="rc-min" aria-label="Close your estimate">⌄</button></div>';
+  h+='<div class="rc-l rc-base"><span>'+esc(c.t.lv+' '+c.t.n)+'</span><span class="rc-a">'+(c.t.usd?money(c.t.usd):'Custom')+'</span></div>';
+  c.L.forEach(function(l){h+='<div class="rc-l"><span>'+esc(l[0])+'</span><span class="rc-a">'+(l[1]===null?'':money(l[1]))+'</span>'+x(l[2],l[0])+'</div>'});
+  if(c.dc)h+='<div class="rc-l rc-d"><span>Launch offer, '+Math.round(c.t.off*100)+'% off</span><span class="rc-a">−'+money(c.dc)+'</span></div>';
+  if(c.r)h+='<div class="rc-l"><span>Faster delivery</span><span class="rc-a">'+money(c.r)+'</span>'+x('rush','Faster delivery')+'</div>';
+  if(c.t.usd){h+='<div class="rc-t"><span>Total'+(c.t.from?' (from)':'')+'</span><b>'+money(c.tot)+'</b></div><div class="rc-l"><span>Deposit to start</span><span class="rc-a">'+money(c.dep)+'</span></div>';
+    c.M.forEach(function(l){h+='<div class="rc-l"><span>'+esc(l[0])+'</span><span class="rc-a">'+money(l[1])+' / month</span>'+x(l[2],l[0])+'</div>'})}
   else h+='<div class="rc-t"><span>Total</span><b>Quoted</b></div>';
-  if(S.mode==='call'&&S.step>1&&S.date&&S.tset&&S.tz!=='')h+='<div class="rc-l rc-c"><span>Call</span><span>'+fmtAt(utc(),CFG.home).slice(0,-3)+' Addis time</span></div>';
+  if(S.mode==='call'&&S.step>1&&S.date&&S.tset&&S.tz!=='')h+='<div class="rc-l rc-c"><span>Call</span><span class="rc-a">'+fmtAt(utc(),CFG.home).slice(0,-3)+' Addis time</span></div>';
   rec.innerHTML=h+'<p class="rc-f">An estimate only. Your fixed quote follows a short chat.'+(S.cur==='ETB'?' Birr shown at '+esc(fxText()):'')+'</p>';
+  var bt=$('.rc-bt',dlg),bd=$('.rc-bd',dlg);if(bt)bt.textContent=c.t.usd?money(c.tot):'Quoted';if(bd)bd.textContent=c.t.usd?'Deposit '+money(c.dep):'Custom quote';
+  syncBar();
 }
-function open(i,s){S.t=+i;S.step=+s;S.a={};S.self={};S.rush=0;S.other='';if(!dlg.open)dlg.showModal();render()}
+function open(i,s){setSheet(0);S.t=+i;S.step=+s;S.a={};S.self={};S.rush=0;S.other='';if(!dlg.open)dlg.showModal();render()}
 function send(p){
   var m=summary(),u,note='',sm=$('#qb-m');
   if(p==='em'){u=link(/^mailto:/);if(u)u=u.split('?')[0]+'?subject='+encodeURIComponent('Website estimate from '+S.name.trim())+'&body='+encodeURIComponent(m)}
@@ -202,8 +219,13 @@ function send(p){
 dlg.addEventListener('click',function(e){
   var x=e.target,b=x.closest('button');
   if(x===dlg||(b&&b.classList.contains('qb-x'))){dlg.close();return}
+  if(x.classList.contains('qb-scrim')){setSheet(0);return}
   if(!b||b.disabled)return;
   var d=b.dataset;
+  if(b.classList.contains('rc-tog')){setSheet(S.sheet?0:1);return}
+  if(b.classList.contains('rc-min')){setSheet(0);return}
+  if(b.classList.contains('rc-go')){var n=$('.qb-nav .main',body);if(n&&!n.disabled)n.click();return}
+  if(d.rm){var id=d.rm;if(id==='other'){S.other='';var oi=$('#qb-other');if(oi)oi.value=''}else if(id==='rush'){S.rush=0;var rc=$('#qb-rush');if(rc)rc.checked=false}else{S.a[id]=0;S.self[id]=0}paint();return}
   if(d.step){if(d.step==='3'&&missing().length)return;S.step=+d.step;render();return}
   if(d.cur){S.cur=d.cur;paint();return}
   if(d.mode){S.mode=d.mode;render();return}
@@ -217,6 +239,8 @@ dlg.addEventListener('click',function(e){
     else{if(d.d)q=Math.max(0,Math.min(a.max,q+ +d.d));else q=q?0:1;S.a[a.id]=q;if(q)S.self[a.id]=0}
     paint()}
 });
+dlg.addEventListener('cancel',function(e){if(S.sheet){e.preventDefault();setSheet(0)}});
+dlg.addEventListener('close',function(){setSheet(0)});
 dlg.addEventListener('change',function(e){var i=e.target.id;
   if(i==='qb-t'){S.t=+e.target.value;S.a={};S.self={};render()}
   if(i==='qb-rush'){S.rush=e.target.checked?1:0;paint()}
@@ -232,7 +256,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-go]'
 /* helper bot */
 var fab=document.createElement('button');fab.className='bot-fab';fab.type='button';fab.setAttribute('aria-label','Open the Nigat helper');fab.innerHTML='<img src="work/assets/nigat-mark.svg" alt="" width="26" height="25"><span>Need help?</span>';
 var bot=document.createElement('div');bot.className='bot';bot.hidden=true;bot.setAttribute('role','dialog');bot.setAttribute('aria-label','Nigat helper');
-bot.innerHTML='<div class="bot-h"><b>Nigat helper</b><button type="button" class="bot-x" aria-label="Close">×</button></div><div class="bot-log" aria-live="polite"></div><div class="bot-o"></div>';
+bot.innerHTML='<div class="bot-h"><b>Nigat helper</b><button type="button" class="bot-x" aria-label="Close">×</button></div><div class="bot-log" aria-live="polite"></div><div class="bot-o"></div><form class="bot-f"><input id="bot-q" type="text" maxlength="400" placeholder="Ask me anything" autocomplete="off" aria-label="Your question"><button type="submit" class="qb-b main">Send</button></form><p class="bot-n">Automated assistant. Please do not share passwords, ID numbers or payment details.</p>';
 document.body.appendChild(fab);document.body.appendChild(bot);
 var log=$('.bot-log',bot),ops=$('.bot-o',bot),started=0,pick={};
 function say(t,me){var p=document.createElement('p');p.className=me?'me':'bt';p.textContent=t;log.appendChild(p);log.scrollTop=log.scrollHeight}
@@ -253,6 +277,17 @@ function tryMarket(i){
 }
 /* 1) the site's own /api/rate (bank rate, or market rate). 2) the free market data straight from the browser. 3) the fixed fallback in CFG.rate */
 fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(d&&d.rate>50&&d.rate<500)useRate(+d.rate,d.kind==='market'?'market':'bank',d.checkedAt,d.via);else throw 0}).catch(function(){return tryMarket(0)}).then(applyFx,applyFx);
-fab.onclick=function(){bot.hidden=!bot.hidden;if(!bot.hidden&&!started){started=1;say('Hi, I am the Nigat helper. I can point you to a plan or answer quick questions. Anything else, Nahom answers himself.');home()}};
+fab.onclick=function(){bot.hidden=!bot.hidden;if(!bot.hidden&&!started){started=1;say('Hi, I am the Nigat helper. Ask me anything about plans, prices or how it works, or pick an option below. I am automated, so for anything important Nahom answers himself.');home()}};
 $('.bot-x',bot).onclick=function(){bot.hidden=true};
+var hist=[],busy=0,lastAt=0;
+function localAnswer(t){t=t.toLowerCase();if(/long|week|month|when|how soon/.test(t))return CFG.time;if(/pay|deposit|birr|bank|telebirr|chapa|invoice/.test(t))return CFG.pay;if(/price|cost|how much|discount|offer|cheap/.test(t))return 'Every plan shows its starting price, and the prices shown already include the launch discount. Customise lets you add things and watch the total change. The final price is a fixed quote after a short chat.';return ''}
+function chat(t){
+  var n=Date.now();if(busy||n-lastAt<1200)return;lastAt=n;
+  say(t,1);ops.innerHTML='';hist.push({role:'user',text:t});hist=hist.slice(-8);busy=1;
+  var dots=document.createElement('p');dots.className='bt dots';dots.textContent='Thinking…';log.appendChild(dots);log.scrollTop=log.scrollHeight;
+  var fail=function(){dots.remove();busy=0;var l=localAnswer(t);say(l||'I cannot answer that one right now.');if(l)home();else talk()};
+  fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist})}).then(function(r){return r.json()}).then(function(d){
+    if(d&&d.reply){dots.remove();busy=0;say(d.reply);hist.push({role:'bot',text:d.reply});hist=hist.slice(-8);home()}else fail()}).catch(fail);
+}
+$('.bot-f',bot).addEventListener('submit',function(e){e.preventDefault();var i=$('#bot-q');var t=i.value.trim();if(!t)return;i.value='';chat(t)});
 })();
