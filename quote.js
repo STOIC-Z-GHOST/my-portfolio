@@ -4,7 +4,7 @@
 var CFG={
   rate:164,               /* fallback birr per dollar, used only when the live CBE rate cannot be read */
   margin:0,               /* percent added to the market rate for bank and exchange-office charges. 0 = show the market rate as it is */
-  rateDate:'28 Nov 2026', /* when you last checked the fallback rate above. Change it whenever you change the rate */
+  rateDate:'30 Nov 2026', /* when you last checked the fallback rate above. Change it whenever you change the rate */
   marketUrls:['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json','https://latest.currency-api.pages.dev/v1/currencies/usd.json'],
   deposit:.5, rush:.15,   /* discounts come from the plan cards in index.html (the crossed-out price vs the price shown) */
   rateUrl:'/api/rate',
@@ -59,13 +59,14 @@ function tzl(m){var a=Math.abs(m);return 'UTC'+(m<0?'−':'+')+Math.floor(a/60)+
 function p2(n){return ('0'+n).slice(-2)}
 
 function kd(br){return /Landing/.test(br)?'landing':/Business/.test(br)?'business':/Telegram/.test(br)?'telegram':/Store/.test(br)?'store':'custom'}
+var FROMS=[];
 document.querySelectorAll('.branch').forEach(function(b){
-  var br=$('summary h3',b).textContent;
+  var br=$('summary h3',b).textContent;var fe=$('.from',b),fm=fe&&fe.textContent.match(/\$([\d,]+)/);if(fm)FROMS.push([fe,+fm[1].replace(/,/g,'')]);
   b.querySelectorAll('.tier').forEach(function(el){
-    var pr=$('.pr',el).cloneNode(true);pr.querySelectorAll('s,small').forEach(function(x){x.remove()});
+    var full=$('.pr',el).textContent,pr=$('.pr',el).cloneNode(true);pr.querySelectorAll('s,small').forEach(function(x){x.remove()});
     var tx=pr.textContent,m=tx.match(/\$([\d,]+)/);
     var sp=$('.pr s',el),ls=sp&&sp.textContent.match(/\$([\d,]+)/),lp=ls?+ls[1].replace(/,/g,''):(m?+m[1].replace(/,/g,''):0),nw=m?+m[1].replace(/,/g,''):0;
-    var o={br:br,lv:$('.lvl',el).textContent,n:$('h4',el).textContent,usd:lp,now:nw,off:ls&&lp?Math.round((1-nw/lp)*100)/100:0,sm:$('.pr small',el),from:/\+|from/i.test(tx),i:T.length,k:kd(br),l:+$('.lvl',el).textContent.replace(/\D/g,'')};
+    var o={br:br,lv:$('.lvl',el).textContent,n:$('h4',el).textContent,usd:lp,now:nw,off:ls&&lp?Math.round((1-nw/lp)*100)/100:0,sm:$('.pr small',el),pr:$('.pr',el),plus:/\+/.test(full),fromw:/from/i.test(tx),from:/\+|from/i.test(tx),i:T.length,k:kd(br),l:+$('.lvl',el).textContent.replace(/\D/g,'')};
     T.push(o);
     var d=document.createElement('div');d.className='tier-act';
     d.innerHTML='<button type="button" class="qb-b main" data-go="'+o.i+':2">Choose</button>'+(o.usd?'<button type="button" class="qb-b" data-go="'+o.i+':1">Customise</button>':'');
@@ -79,17 +80,40 @@ if(CFG.hide.indexOf('wa')>-1)document.querySelectorAll('.contact-row a[href*="wa
 var FX={rate:CFG.rate,live:0,at:'',via:'',kind:''};
 function etbR(u){var e=u*FX.rate,s=e>=50000?500:100;return (Math.round(e/s)*s).toLocaleString()}
 function money(u){return S.cur==='USD'?'$'+Math.round(u).toLocaleString():etbR(u)+' ETB'}
+/* ---- page currency: birr for visitors in Ethiopia, dollars for everyone else. A visitor's own choice is remembered ---- */
+var saved='',tzET=false,CUR='USD',WHY='';
+try{saved=localStorage.getItem('nigat-cur')||''}catch(e){}
+try{tzET=Intl.DateTimeFormat().resolvedOptions().timeZone==='Africa/Addis_Ababa'}catch(e){}
+if(saved==='ETB'||saved==='USD'){CUR=saved;WHY='saved'}else if(tzET){CUR='ETB';WHY='tz'}
+S.cur=CUR;
+function mm(u,plus){return CUR==='ETB'?etbR(u)+' ETB'+(plus?'+':''):'$'+Math.round(u).toLocaleString()+(plus?'+':'')}
+function prHTML(t){var pl=t.plus?'+':'',fw=t.fromw?'from ':'',n=Math.round(t.now).toLocaleString();
+  if(CUR==='ETB')return (t.off?'<s>'+etbR(t.usd)+pl+' ETB</s> ':'')+fw+etbR(t.now)+' ETB'+pl+'<small>about $'+n+pl+'</small>';
+  return (t.off?'<s>$'+Math.round(t.usd).toLocaleString()+pl+'</s> ':'')+fw+'$'+n+pl+'<small>'+etbR(t.now)+' ETB'+pl+'</small>'}
+document.querySelectorAll('.spot').forEach(function(s){s.dataset.o=s.innerHTML});
+function skin(){
+  T.forEach(function(t){if(t.pr&&t.usd)t.pr.innerHTML=prHTML(t)});
+  FROMS.forEach(function(f){f[0].innerHTML='<small>from</small>'+mm(f[1])});
+  document.querySelectorAll('.spot').forEach(function(s){s.innerHTML=s.dataset.o.replace(/\$([\d,]+)/g,function(_,n){return mm(+n.replace(/,/g,''))})});
+  document.querySelectorAll('.m').forEach(function(x){x.textContent=mm(+x.dataset.usd)});
+  document.querySelectorAll('[data-pc]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.pc===CUR)});
+  var w=$('#cur-why');if(w)w.textContent=WHY==='geo'?'Showing birr because you appear to be in Ethiopia.':WHY==='tz'?'Showing birr based on your time zone.':WHY==='saved'?'Your choice is saved on this device.':CUR==='USD'?'Showing US dollars.':'';
+}
+function setCur(c,save){CUR=c;S.cur=c;if(save){WHY='saved';try{localStorage.setItem('nigat-cur',c)}catch(e){}}skin();if(dlg&&dlg.open)paint()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pc]');if(b)setCur(b.dataset.pc,true)});
+skin();
+if(!saved)fetch('/api/geo').then(function(r){return r.json()}).then(function(d){if(!d||!d.country||saved)return;try{if(localStorage.getItem('nigat-cur'))return}catch(e){}var c=d.country==='ET'?'ETB':'USD';WHY=c==='ETB'?'geo':'';setCur(c,false)}).catch(function(){});
 function fxAt(){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(FX.at))+' Addis time'}catch(e){return FX.at}}
 function fxDay(){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',day:'numeric',month:'short',year:'numeric'}).format(new Date(FX.at))}catch(e){return FX.at}}
 function fxText(){
-  if(FX.live&&FX.kind==='market')return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB, the market rate'+(CFG.margin?' plus '+CFG.margin+'% for bank charges':'')+' on '+fxDay()+'. Banks and exchange offices may charge a little more.';
+  if(FX.live&&FX.kind==='market')return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB (market rate'+(CFG.margin?' plus '+CFG.margin+'% for bank charges':'')+', '+fxDay()+'). Banks and exchange offices can use a different rate.';
   if(FX.live)return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB, the Commercial Bank of Ethiopia selling rate, checked '+fxAt()+'.';
   return 'about '+Math.round(FX.rate)+' birr per dollar (approximate, set by Nahom on '+CFG.rateDate+').';
 }
 function applyFx(){
-  T.forEach(function(t){if(t.sm&&t.usd)t.sm.textContent=etbR(t.now)+' ETB'+(t.from?'+':'')});
+  skin();
   document.querySelectorAll('[data-etb]').forEach(function(e){e.textContent=etbR(+e.dataset.etb)});
-  var f=$('#fx');if(f)f.textContent=FX.live?'Birr prices use '+fxText():'ETB prices are '+fxText();
+  var f=$('#fx');if(f)f.textContent=FX.live?'Birr amounts use '+fxText():'Birr amounts are '+fxText();
   if(f&&FX.live&&FX.via==='allratestoday'){var al=document.createElement('a');al.href='https://allratestoday.com/';al.target='_blank';al.rel='noopener noreferrer';al.textContent=' Rates via AllRatesToday.';f.appendChild(al)}
   if(dlg&&dlg.open)paint();
 }
@@ -113,7 +137,14 @@ function missing(){
     if(S.date&&S.tset&&S.tz!==''&&utc()<=Date.now())m.push('a time that is still ahead')}
   return m;
 }
-function link(re){var a=[].filter.call(document.querySelectorAll('.contact-row a'),function(x){return re.test(x.href)})[0];return a&&a.href}
+function link(re){var a=[].filter.call(document.querySelectorAll('.contact-row a'),function(x){return !x.hidden&&!/YOUR_/.test(x.getAttribute('href')||'')&&re.test(x.href)})[0];return a&&a.href}
+/* contact buttons that still hold a YOUR_ placeholder stay hidden, so nobody lands on a broken link */
+document.querySelectorAll('.contact-row a').forEach(function(a){if(/YOUR_/.test(a.getAttribute('href')||''))a.hidden=true});
+/* open a link the reliable way: mail apps in this tab, everything else in a new tab through a real link click */
+function go(u){if(/^mailto:/i.test(u)){location.href=u;return}var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove()}
+function copyNow(t){var ok=false;try{var x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);ok=document.execCommand('copy');x.remove()}catch(e){}
+  if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){try{navigator.clipboard.writeText(t).catch(function(){});ok=true}catch(e){}}
+  return ok}
 function summary(){
   var fxl=FX.live?'Rate used: '+fxText()+'\n':'';
   var c=calc(),s='Hi Nahom, I built an estimate on your site.\nName: '+S.name.trim()+'\nPlan: '+c.t.br+', '+c.t.lv+' '+c.t.n+(c.t.usd?' (list price $'+c.t.usd+')':' (custom quote)')+'\n';
@@ -180,7 +211,7 @@ function render(){
     h+='<label class="qb-l">Anything else? <i>(optional)</i><textarea id="qb-note" rows="2" maxlength="300">'+esc(S.note)+'</textarea></label><p class="qb-note" id="qb-hint"></p>'+
       '<div class="qb-nav"><button type="button" class="qb-b" data-step="1">Back</button><button type="button" class="qb-b main" id="qb-go" data-step="3" data-short="Send">Send my estimate</button></div>';
   }else{
-    var pl=[['tg','Telegram','Fastest. Your estimate is copied, just paste it',/t\.me/],['ms','Messenger','Your estimate is copied, just paste it',/m\.me/],['em','Email','Opens your email app with it filled in',/^mailto:/],['wa','WhatsApp','Opens WhatsApp with it filled in',/wa\.me/]];
+    var pl=[['tg','Telegram','Fastest reply. Paste your copied estimate into the chat.',/t\.me/],['ms','Messenger','Paste your copied estimate into a message.',/m\.me/],['em','Email','Opens your email app with the details ready to send.',/^mailto:/],['wa','WhatsApp','Opens WhatsApp with the details already typed.',/wa\.me/]];
     h='<h3>Where should we send it?</h3><p class="qb-note">Pick the one you use most. Nahom replies there.</p><div class="qb-ch">';
     pl.forEach(function(p){if(CFG.hide.indexOf(p[0])>-1||!link(p[3]))return;h+='<button type="button" class="qb-card" data-pl="'+p[0]+'"><b>'+p[1]+'</b><small>'+p[2]+'</small></button>'});
     h+='</div><p class="qb-note" id="qb-m"></p><div class="qb-nav"><button type="button" class="qb-b" data-step="2">Back</button><span></span></div>';
@@ -204,17 +235,22 @@ function paint(){
     c.M.forEach(function(l){h+='<div class="rc-l"><span>'+esc(l[0])+'</span><span class="rc-a">'+money(l[1])+' / month</span>'+x(l[2],l[0])+'</div>'})}
   else h+='<div class="rc-t"><span>Total</span><b>Quoted</b></div>';
   if(S.mode==='call'&&S.step>1&&S.date&&S.tset&&S.tz!=='')h+='<div class="rc-l rc-c"><span>Call</span><span class="rc-a">'+fmtAt(utc(),CFG.home).slice(0,-3)+' Addis time</span></div>';
-  rec.innerHTML=h+'<p class="rc-f">An estimate only. Your fixed quote follows a short chat.'+(S.cur==='ETB'?' Birr shown at '+esc(fxText()):'')+'</p>';
+  rec.innerHTML=h+'<p class="rc-f">This is an estimate. We agree the fixed price after a short chat.'+(S.cur==='ETB'?' Birr at '+esc(fxText()):'')+'</p>';
   var bt=$('.rc-bt',dlg),bd=$('.rc-bd',dlg);if(bt)bt.textContent=c.t.usd?money(c.tot):'Quoted';if(bd)bd.textContent=c.t.usd?'Deposit '+money(c.dep):'Custom quote';
   syncBar();
 }
 function open(i,s){setSheet(0);S.t=+i;S.step=+s;S.a={};S.self={};S.rush=0;S.other='';if(!dlg.open)dlg.showModal();render()}
 function send(p){
-  var m=summary(),u,note='',sm=$('#qb-m');
+  var m=summary(),u,sm=$('#qb-m'),nm={tg:'Telegram',ms:'Messenger',em:'your email app',wa:'WhatsApp'}[p],copied=false;
   if(p==='em'){u=link(/^mailto:/);if(u)u=u.split('?')[0]+'?subject='+encodeURIComponent('Website estimate from '+S.name.trim())+'&body='+encodeURIComponent(m)}
   else if(p==='wa'){u=link(/wa\.me/);if(u)u=u.split('?')[0]+'?text='+encodeURIComponent(m)}
-  else{u=link(p==='ms'?/m\.me/:/t\.me/);try{navigator.clipboard.writeText(m);note='Estimate copied. Paste it into the chat.'}catch(e){}}
-  if(u){sm.textContent=note||'Opening…';window.open(u,'_blank','noopener')}else sm.textContent='That contact link is not set up yet.';
+  else{u=link(p==='ms'?/m\.me/:/t\.me/);if(u)copied=copyNow(m)}
+  if(!u){sm.textContent='That contact link is not set up yet.';return}
+  go(u);
+  var again='<a href="'+esc(u)+'"'+(p==='em'?'':' target="_blank" rel="noopener noreferrer"')+'>Open '+nm+' again</a>';
+  if(p==='tg'||p==='ms')sm.innerHTML=(copied?'Estimate copied. Paste it into the chat. ':'Could not copy it automatically, so copy the text below and paste it into the chat. ')+again+(copied?'':'<textarea class="qb-copy" readonly></textarea>');
+  else sm.innerHTML='If '+nm+' did not open, '+again.charAt(0).toLowerCase()+again.slice(1)+', or copy the text below and send it yourself.<textarea class="qb-copy" readonly></textarea>';
+  var ta=$('.qb-copy',sm);if(ta){ta.value=m;ta.onfocus=function(){ta.select()}}
 }
 dlg.addEventListener('click',function(e){
   var x=e.target,b=x.closest('button');
@@ -227,7 +263,7 @@ dlg.addEventListener('click',function(e){
   if(b.classList.contains('rc-go')){var n=$('.qb-nav .main',body);if(n&&!n.disabled)n.click();return}
   if(d.rm){var id=d.rm;if(id==='other'){S.other='';var oi=$('#qb-other');if(oi)oi.value=''}else if(id==='rush'){S.rush=0;var rc=$('#qb-rush');if(rc)rc.checked=false}else{S.a[id]=0;S.self[id]=0}paint();return}
   if(d.step){if(d.step==='3'&&missing().length)return;S.step=+d.step;render();return}
-  if(d.cur){S.cur=d.cur;paint();return}
+  if(d.cur){setCur(d.cur,true);return}
   if(d.mode){S.mode=d.mode;render();return}
   if(d.pl){send(d.pl);return}
   if(d.cm){S.cm+=+d.cm;if(S.cm>11){S.cm=0;S.cy++}if(S.cm<0){S.cm=11;S.cy--}$('#qb-cal').innerHTML=calHTML();return}
@@ -262,7 +298,7 @@ var log=$('.bot-log',bot),ops=$('.bot-o',bot),started=0,pick={};
 function say(t,me){var p=document.createElement('p');p.className=me?'me':'bt';p.textContent=t;log.appendChild(p);log.scrollTop=log.scrollHeight}
 function ask(list){ops.innerHTML='';list.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[0];b.onclick=function(){say(o[0],1);o[1]()};ops.appendChild(b)})}
 function home(){ask([['Find my plan',kind],['How does pricing work?',function(){say('Every plan has a starting price, and the prices shown already include the launch discount. Customise lets you add pages, languages and payments and watch the total change. The final price is a fixed quote after a short chat.');home()}],['How long does it take?',function(){say(CFG.time);home()}],['How do I pay?',function(){say(CFG.pay);home()}],['Talk to Nahom',talk]])}
-function talk(){say('The quickest way is Telegram. Nahom replies himself.');var o=[];[['Telegram','tg',/t\.me/],['Messenger','ms',/m\.me/],['Email','em',/^mailto:/],['WhatsApp','wa',/wa\.me/]].forEach(function(c){var u=link(c[2]);if(u&&CFG.hide.indexOf(c[1])<0)o.push([c[0],function(){window.open(u,'_blank','noopener');home()}])});o.push(['Back',home]);ask(o)}
+function talk(){say('The quickest way is Telegram. Nahom replies himself.');var o=[];[['Telegram','tg',/t\.me/],['Messenger','ms',/m\.me/],['Email','em',/^mailto:/],['WhatsApp','wa',/wa\.me/]].forEach(function(c){var u=link(c[2]);if(u&&CFG.hide.indexOf(c[1])<0)o.push([c[0],function(){go(u);home()}])});o.push(['Back',home]);ask(o)}
 function kind(){say('What do you need?');var br=[],o=[];T.forEach(function(t){if(br.indexOf(t.br)<0)br.push(t.br)});br.forEach(function(b){o.push([b,function(){pick.b=b;budget()}])});ask(o)}
 function budget(){say('Roughly what budget do you have?');ask([['Under $600',600],['$600 to $1,500',1500],['$1,500 to $3,000',3000],['More than $3,000',1e9]].map(function(x){return[x[0],function(){rec2(x[1])}]}))}
 function rec2(max){
@@ -271,12 +307,18 @@ function rec2(max){
   ask([['Choose it',function(){bot.hidden=true;open(best.i,2)}],['Customise it',function(){bot.hidden=true;open(best.i,1)}],['Start over',home]]);
 }
 function useRate(rate,kind,at,via){FX.rate=kind==='market'?rate*(1+(CFG.margin||0)/100):rate;FX.live=1;FX.kind=kind||'bank';FX.via=via||'';FX.at=at||new Date().toISOString()}
-function tryMarket(i){
-  if(i>=CFG.marketUrls.length)return Promise.reject();
-  return fetch(CFG.marketUrls[i]).then(function(r){return r.json()}).then(function(d){var e=d&&d.usd&&+d.usd.etb;if(e>50&&e<500){useRate(e,'market',d.date?d.date+'T12:00:00Z':'','')}else throw 0}).catch(function(){return tryMarket(i+1)});
+function addisDay(n){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa'}).format(new Date(Date.now()-n*864e5))}
+/* the "latest" copy on a CDN can be a day or more old, so also ask for the last three dated copies and keep the newest */
+function marketUrls(){
+  var u=['https://latest.currency-api.pages.dev/v1/currencies/usd.json','https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json'];
+  for(var n=0;n<3;n++){var d=addisDay(n),p=d.split('-');u.push('https://'+d+'.currency-api.pages.dev/v1/currencies/usd.json','https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@'+(+p[0])+'.'+(+p[1])+'.'+(+p[2])+'/v1/currencies/usd.json')}
+  return u}
+function tryMarket(){
+  return Promise.all(marketUrls().map(function(u){return fetch(u).then(function(r){return r.json()}).then(function(d){var e=d&&d.usd&&+d.usd.etb;return e>50&&e<500&&d.date?{e:e,d:d.date}:null}).catch(function(){return null})})).then(function(a){
+    a=a.filter(Boolean);if(!a.length)throw 0;a.sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:0});useRate(a[0].e,'market',a[0].d+'T12:00:00Z','')});
 }
 /* 1) the site's own /api/rate (bank rate, or market rate). 2) the free market data straight from the browser. 3) the fixed fallback in CFG.rate */
-fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(d&&d.rate>50&&d.rate<500)useRate(+d.rate,d.kind==='market'?'market':'bank',d.checkedAt,d.via);else throw 0}).catch(function(){return tryMarket(0)}).then(applyFx,applyFx);
+fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(d&&d.rate>50&&d.rate<500)useRate(+d.rate,d.kind==='market'?'market':'bank',d.checkedAt,d.via);else throw 0}).catch(function(){return tryMarket()}).then(applyFx,applyFx);
 fab.onclick=function(){if(!bot.hidden&&bot.classList.contains('min')){setMin(0);return}bot.hidden=!bot.hidden;if(!bot.hidden)setMin(0);if(!bot.hidden&&!started){started=1;say('Hi, I am the Nigat helper. Ask me anything about plans, prices or how it works, or pick an option below. I am automated, so for anything important Nahom answers himself.');home()}};
 function setMin(v){bot.classList.toggle('min',!!v);var m=$('.bot-min',bot);m.setAttribute('aria-label',v?'Open the chat':'Minimise the chat');if(!v)log.scrollTop=log.scrollHeight}
 $('.bot-x',bot).onclick=function(){bot.hidden=true};

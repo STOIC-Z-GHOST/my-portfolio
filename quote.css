@@ -170,3 +170,15 @@
   .bot.min{height:auto}
   .bot-btns button{width:42px;height:42px}
 }
+
+/* currency switch */
+.cur-switch{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .6rem;margin:1.2rem 0 0;font:400 12px var(--f-mono)}
+.cur-switch>span{color:var(--muted2)}
+.cur-switch button{border:1px solid var(--ink);background:none;color:var(--ink);padding:7px 12px;font:500 12px var(--f-mono);cursor:pointer;min-height:36px}
+.cur-switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.cur-switch small{color:var(--muted);flex-basis:100%}
+@media(min-width:700px){.cur-switch small{flex-basis:auto;margin-left:.3rem}}
+
+/* v21: send step status and fallback copy box */
+#qb-m a{color:var(--accent-ink);font-weight:500}
+.qb-copy{display:block;width:100%;margin-top:.6rem;min-height:7.5rem;padding:.7rem;font:12.5px/1.5 var(--f-mono);background:var(--paper);color:var(--ink);border:1px solid var(--border);resize:vertical}

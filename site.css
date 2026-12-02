@@ -273,3 +273,33 @@ a,button,input,select,summary,label,[role="button"]{touch-action:manipulation;-w
 .shots figcaption{background:var(--paper);color:var(--muted2)}
 .tiers{gap:0;background:none;border-top:1px solid var(--border)}
 .tier{border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+
+/* v21: roomier pricing cards, readable body text, hero links, footer clear of the helper button */
+.tiers{grid-template-columns:repeat(4,1fr)}
+.tier{padding:1.7rem 1.5rem;display:flex;flex-direction:column}
+.tier h4{font-size:1.1rem;line-height:1.25;margin:.45rem 0 .6rem}
+.tier .pr{margin-bottom:.2rem}
+.tier .deal{margin-top:.7rem}
+.tier .spot{margin-top:.7rem;line-height:1.55;padding:8px 10px}
+.tier .free{margin-top:.55rem}
+.tier .best{font-family:var(--f-body);font-size:14px;line-height:1.55;color:var(--muted2);font-style:italic;margin:1.1rem 0 .3rem}
+.tier ul.inc{list-style:none;margin:.9rem 0 0}
+.tier ul.inc li{position:relative;padding-left:1.15rem;margin-bottom:.65rem;font-size:14px;line-height:1.6;color:var(--text)}
+.tier ul.inc li::before{content:'';position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.tier p.note{margin-top:.4rem;font-size:13px;line-height:1.6;color:var(--muted2)}
+.tier .built{margin-top:.9rem}
+.tier-act{margin-top:auto}
+@media(max-width:1180px){.tiers{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:768px){.tiers{grid-template-columns:1fr}}
+.branch summary p{line-height:1.6}
+.help-grid{grid-template-columns:repeat(2,1fr)}
+.help-grid div{padding:1.8rem}
+.help-grid p{font-size:14px;line-height:1.65}
+.about-text p{line-height:1.75}
+.shot-img{display:block}
+.shots figcaption{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:6px 12px}
+.shot-go{color:var(--accent-ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:6px 0;white-space:nowrap}
+.shot-go:hover{color:var(--ink)}
+footer{padding-bottom:5.5rem}
+@media(max-width:600px){footer{padding:1.5rem 1.5rem 5.5rem}.help-grid{grid-template-columns:1fr}}
+@media(min-width:901px){.shots{height:470px}}
