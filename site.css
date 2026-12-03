@@ -303,3 +303,14 @@ a,button,input,select,summary,label,[role="button"]{touch-action:manipulation;-w
 footer{padding-bottom:5.5rem}
 @media(max-width:600px){footer{padding:1.5rem 1.5rem 5.5rem}.help-grid{grid-template-columns:1fr}}
 @media(min-width:901px){.shots{height:470px}}
+
+/* v23: home page shows three starter prices, full list lives on pricing.html */
+.tiers.three{grid-template-columns:repeat(3,1fr);margin-top:2rem;border:1px solid var(--border);background:var(--bg)}
+.tiers.three .tier:last-child{border-right:0}
+.launch-note{margin-top:1.2rem;font-size:13.5px;line-height:1.6;color:var(--muted2)}
+.launch-note a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.price-btns{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:center}
+.pricing.page-top{padding-top:8rem}
+.pricing .lead a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.nav-links a[aria-current="page"]{color:var(--text)}
+@media(max-width:900px){.tiers.three{grid-template-columns:1fr}.tiers.three .tier:last-child{border-bottom:0}}
