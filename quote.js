@@ -110,7 +110,8 @@ function setCur(c,save){PREF=c;CUR=c==='ETB'&&haveRate()?'ETB':'USD';S.cur=CUR;i
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pc]');if(b)setCur(b.dataset.pc,true)});
 skin();
 if(!saved)fetch('/api/geo').then(function(r){return r.json()}).then(function(d){if(!d||!d.country||saved)return;try{if(localStorage.getItem('nigat-cur'))return}catch(e){}var c=d.country==='ET'?'ETB':'USD';WHY=c==='ETB'?'geo':'';setCur(c,false)}).catch(function(){});
-function fxAt(){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(FX.at))+' Addis time'}catch(e){return FX.at}}
+function fxAt(){if(/T12:00:00Z$/.test(FX.at))return fxDay();   /* a date with no time of day, so show the date only */
+  try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(FX.at))+' Addis time'}catch(e){return FX.at}}
 function fxDay(){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Addis_Ababa',day:'numeric',month:'short',year:'numeric'}).format(new Date(FX.at))}catch(e){return FX.at}}
 function fxText(){
   if(FX.live&&!FX.stale&&FX.kind==='market')return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB (market rate'+(FX.days>1?', estimated from the last '+FX.days+' days':'')+(CFG.margin?' plus '+CFG.margin+'% for bank charges':'')+', '+fxDay()+'). Banks and exchange offices can use a different rate.';
@@ -359,9 +360,25 @@ function tryMarket(){
       useRate(r.rate,'market',r.days>1?new Date().toISOString():r.latestDate+'T12:00:00Z','',r.days)});   /* second fallback: estimate from the last 7 days */
   });
 }
-/* 1) the site's own /api/rate (bank rate, newest market rate, or the 7-day estimate). 2) the same market data read straight from the browser. 3) the last rate this device saw. 4) nothing: dollars only */
+/* 1) the bank's own public API, asked straight from the visitor's browser (it often cannot be reached from the hosting servers). 2) the site's own /api/rate (bank rate, newest market rate, or the 7-day estimate). 3) the same market data read straight from the browser. 4) the last rate this device saw. 5) nothing: dollars only */
+var DIRECT=0;
+function cbeDirect(){
+  var days=[addisDay(0),addisDay(1),addisDay(2)];            /* weekends and holidays have no board, so look back a couple of days */
+  function one(i){
+    var c=window.AbortController?new AbortController():null,t=c&&setTimeout(function(){c.abort()},4000);
+    return fetch('https://combanketh.et/cbeapi/daily-exchange-rates/?_limit=1&Date='+days[i],c?{signal:c.signal}:{}).then(function(r){return r.json()}).then(function(j){
+      clearTimeout(t);
+      var rows=(j&&(j.exchangeRate||j.ExchangeRate))||(j&&j[0]&&(j[0].ExchangeRate||j[0].exchangeRate))||[],u=null;
+      rows.forEach(function(x){if(x&&x.currency&&/^USD$/i.test(x.currency.CurrencyCode||''))u=x});
+      var r2=u&&(+u.transactionalSelling||+u.cashSelling);
+      if(r2>50&&r2<500)return{r:r2,d:days[i]};
+      return i<2?one(i+1):Promise.reject(0)});
+  }
+  return one(0);
+}
 restoreRate();CUR=PREF==='ETB'&&haveRate()?'ETB':'USD';S.cur=CUR;skin();
-fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(d&&d.rate>50&&d.rate<500)useRate(+d.rate,d.kind==='market'?'market':'bank',d.kind==='market'&&d.asOf?d.asOf+'T12:00:00Z':d.checkedAt,d.via,d.days);else throw 0}).catch(function(){return tryMarket()}).then(applyFx,applyFx);
+cbeDirect().then(function(a){DIRECT=1;useRate(a.r,'bank',a.d+'T12:00:00Z','',0);applyFx()},function(){});
+fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(DIRECT)return;if(d&&d.rate>50&&d.rate<500)useRate(+d.rate,d.kind==='market'?'market':'bank',d.kind==='market'&&d.asOf?d.asOf+'T12:00:00Z':d.checkedAt,d.via,d.days);else throw 0}).catch(function(){return DIRECT?0:tryMarket()}).then(applyFx,applyFx);
 fab.onclick=function(){if(!bot.hidden&&bot.classList.contains('min')){setMin(0);return}bot.hidden=!bot.hidden;if(!bot.hidden)setMin(0);if(!bot.hidden&&!started){started=1;say('Hi, I am the Nigat helper. Ask me anything about plans, prices or how it works, or pick an option below. I am automated, so for anything important Nahom answers himself.');home()}};
 function setMin(v){bot.classList.toggle('min',!!v);var m=$('.bot-min',bot);m.setAttribute('aria-label',v?'Open the chat':'Minimise the chat');if(!v)log.scrollTop=log.scrollHeight}
 $('.bot-x',bot).onclick=function(){bot.hidden=true};

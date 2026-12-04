@@ -68,13 +68,9 @@ function scrapeExchangeEt(text){
 
 function groupA(){
   const list = [];
-  for (const n of [0, 1, 2]) {              /* the bank: today first, then back a couple of days for weekends and holidays */
-    const d = ymd(n);
-    list.push({ url: CBE + '/?Date=' + d, bank: true });
-    list.push({ url: CBE + '/?date=' + d, bank: true });
-  }
-  list.push({ url: CBE + '/', bank: true });
-  list.push({ url: PAGE, bank: true });
+  /* the bank's own public API, as its documentation gives it (the _limit=1 part must stay). Today first, then back a couple of days for weekends and holidays.
+     From some hosting regions this address does not answer, so each try gives up after 3 seconds */
+  for (const n of [0, 1, 2]) list.push({ url: CBE + '/?_limit=1&Date=' + ymd(n), bank: true, timeout: 3000 });
   if (process.env.ALLRATES_KEY) list.push({ url: 'https://allratestoday.com/api/v1/bank-rates/et/cbeth?ccy=USD', key: process.env.ALLRATES_KEY, via: 'allratestoday' });
   /* free daily market data, no key. The "latest" copies can be a day or more old on a CDN, so also ask for each of the last 7 dated copies (see estimate above) */
   list.push({ url: 'https://latest.currency-api.pages.dev/v1/currencies/usd.json', via: 'currency-api', market: true, src: 'capi' });
@@ -87,7 +83,7 @@ function groupA(){
   /* free sources with no key and no request limit worth worrying about */
   list.push({ url: 'https://open.er-api.com/v6/latest/USD', src: 'erapi', via: 'er-api', parse: j => j && j.rates && num(j.rates.ETB) ? { rate: num(j.rates.ETB), date: j.time_last_update_unix ? addisDate(j.time_last_update_unix * 1000) : null } : null });
   list.push({ url: 'https://api.frankfurter.dev/v2/rate/USD/ETB', src: 'frankfurter', via: 'frankfurter', parse: j => j && num(j.rate) ? { rate: num(j.rate), date: j.date || null } : null });
-  list.push({ url: 'https://exchange.et/', src: 'exchange.et', via: 'exchange.et', text: true, parse: scrapeExchangeEt });
+  list.push({ url: 'https://exchange.et/', src: 'exchange.et', via: 'exchange.et', text: true, timeout: 3000, parse: scrapeExchangeEt });
   return list;
 }
 function groupB(){
@@ -153,13 +149,27 @@ async function attempt(s){
   return out;
 }
 
+/* Runs group A but does not wait for slow stragglers: it stops as soon as a bank rate arrives, or shortly after the free daily data is in */
+function runA(list, graceMs, ok){
+  return new Promise(resolve => {
+    const results = []; let pending = list.length, capiLeft = list.filter(x => x.src === 'capi').length, timer = null; const t0 = Date.now();
+    const finish = () => { clearTimeout(timer); resolve(results.slice()); };
+    list.forEach(sx => attempt(sx).then(r => {
+      results.push(r); pending--; if (sx.src === 'capi') capiLeft--;
+      if (ok(r) && !r.hit.market) return finish();                      /* a bank rate is the best answer, so stop waiting */
+      if (pending === 0) return finish();
+      if (capiLeft === 0 && !timer) timer = setTimeout(finish, Math.max(0, graceMs - (Date.now() - t0)));   /* daily data is in: give the bank a short moment */
+    }));
+  });
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'application/json');
   const debug = req.url && /[?&]debug=1/.test(req.url);
   if (!debug && cache && Date.now() - cache.t < 600000) { res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=300'); return res.status(200).send(JSON.stringify(cache.v)); }
   const ok = r => r.hit && r.hit.rate > 50 && r.hit.rate < 500;
   const recent = r => ok(r) && String(r.hit.bankUpdated).slice(0, 10) >= ymd(1);      /* dated today or yesterday */
-  const resA = await Promise.all(groupA().map(attempt));                 /* all at once, so the function stays under 10 seconds */
+  const resA = await runA(groupA(), 2200, ok);                           /* all at once, so the function stays well under 10 seconds */
   const all = resA.slice();
   const now = () => new Date().toISOString();
   const capiPts = resA.filter(r => r.src === 'capi' && ok(r)).map(r => ({ d: r.hit.bankUpdated, e: r.hit.rate }));
