@@ -1,3 +1,25 @@
 {
-  "rewrites": [{ "source": "/pricing", "destination": "/pricing.html" }]
+  "rewrites": [
+    {
+      "source": "/pricing",
+      "destination": "/pricing.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/work",
+      "destination": "/#work",
+      "permanent": false
+    },
+    {
+      "source": "/work/",
+      "destination": "/#work",
+      "permanent": false
+    },
+    {
+      "source": "/work/index.html",
+      "destination": "/#work",
+      "permanent": false
+    }
+  ]
 }

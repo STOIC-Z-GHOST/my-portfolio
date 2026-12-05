@@ -3,157 +3,95 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MyFit, calisthenics tracker | Nahom</title>
+<title>MyFit, workout tracker | Nahom</title>
+<meta name="description" content="MyFit case study: a phone-first bodyweight workout tracker with a plan built from your max push-ups, guided workouts, a training log, XP and achievements.">
 <link rel="icon" href="assets/nigat-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
 <link rel="preload" href="../fonts/PlayfairDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/SpaceGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/myfit-start.webp" as="image" fetchpriority="high">
 </head>
 <body>
 
 <nav id="nav"><a class="nav-logo" href="../index.html"><img src="assets/nigat-mark.svg" width="34" height="33" alt="">nigat<span>.</span></a><ul class="nav-links"><li><a href="../index.html#work">All projects</a></li></ul></nav>
 
 <header class="case-header">
-  <h1 class="case-title">MyFit — Calisthenics Tracker</h1>
-  <p class="case-lede">A mobile-first web app for tracking bodyweight strength training. It adds game elements on top: streaks, ranks, rewards and a small in-app shop.</p>
+  <h1 class="case-title">MyFit — Bodyweight Workout Tracker</h1>
+  <p class="case-lede">A phone-first web app for bodyweight training. It builds a plan from your max push-ups, walks you through each set with a rest timer, and keeps your streak, XP and rank.</p>
   <div class="case-tags">
-    <span class="case-tag">React</span>
     <span class="case-tag">Next.js</span>
+    <span class="case-tag">React</span>
     <span class="case-tag">TypeScript</span>
     <span class="case-tag">Tailwind</span>
-    <span class="case-tag">State Management</span>
-    <span class="case-tag">Custom web app, front-end demo</span>
+    <span class="case-tag">Saved on your device</span>
   </div>
 </header>
 
 <section class="media-showcase">
-  <!-- Main App Video -->
-  <div class="video-container">
-    <video controls playsinline preload="none" poster="assets/welcome.png">
-      <source src="assets/myfit-demo.mp4" type="video/mp4">
-      Your browser does not support the video tag.
-    </video>
-  </div>
-
-  <!-- Onboarding -->
-  <div class="feature-row">
-    <div class="feature-text">
-      <h3 class="feature-title">Onboarding that sets your plan</h3>
-      <p class="feature-desc">New users create an account, enter their age and weight, pick a training background and set their max push-ups on a slider. The app turns that into a starting plan (for example 3 sets of 6 reps with 20 seconds of rest) and recalibrates it every week.</p>
-    </div>
-    <div class="feature-img">
-      <img src="assets/myfit-onboarding.png" alt="MyFit onboarding: max push-ups slider and a generated starting plan" loading="lazy">
-    </div>
-  </div>
-
-  <!-- Home -->
-  <div class="feature-row">
-    <div class="feature-text">
-      <h3 class="feature-title">Home screen</h3>
-      <p class="feature-desc">A daily target with a progress ring for calories and minutes, your current streak with your personal best, your gold balance, and a button to resume the workout you started.</p>
-    </div>
-    <div class="feature-img">
-      <img src="assets/welcome.png" alt="MyFit home screen with daily target and 28 day streak" loading="lazy">
-    </div>
-  </div>
-
-  <!-- Workout -->
-  <div class="feature-row">
-    <div class="feature-text">
-      <h3 class="feature-title">Workout plan and guided mode</h3>
-      <p class="feature-desc">Today's workout lists every exercise with its sets and reps and a set counter. Tap one to open its form guide, or start the guided workout, which shows the estimated time up front.</p>
-    </div>
-    <div class="feature-img">
-      <img src="assets/workout.png" alt="MyFit Today's Target screen with Start Guided Workout button and exercise list" loading="lazy">
-    </div>
-  </div>
-
-  <!-- Log -->
-  <div class="feature-row">
-    <div class="feature-text">
-      <h3 class="feature-title">Training log</h3>
-      <p class="feature-desc">A monthly calendar marks each day as trained, rest day, today or missed, with weekly activity rings above it, so you can see your consistency at a glance.</p>
-    </div>
-    <div class="feature-img">
-      <img src="assets/myfit-log.png" alt="MyFit training log calendar for November 2026" loading="lazy">
-    </div>
-  </div>
-
-  <!-- Ranks -->
-  <div class="feature-row">
-    <div class="feature-text">
-      <h3 class="feature-title">Ranks and leaderboard</h3>
-      <p class="feature-desc">A global leaderboard ranked by Power XP, with streaks and expandable player profiles. The other players are sample data in this demo, and your own progress is saved on your device.</p>
-    </div>
-    <div class="feature-img">
-      <img src="assets/rank.png" alt="MyFit Global Arena leaderboard" loading="lazy">
-    </div>
-  </div>
-
-  <!-- Settings -->
-  <div class="feature-row">
-    <div class="feature-text">
-      <h3 class="feature-title">Settings and personalisation</h3>
-      <p class="feature-desc">An automatic rest timer between sets, up to two rest days a week, weekly level-ups that add sets only after you finish your workouts, kg or lb units, and a customisable avatar with icons, emoji and gradient colours.</p>
-    </div>
-    <div class="feature-img">
-      <img src="assets/myfit-settings.png" alt="MyFit settings: rest timer, rest days, level up and weight unit" loading="lazy">
-    </div>
-  </div>
-
+  <div class="phone-strip"><img src="assets/myfit-start.webp" alt="MyFit welcome screen" width="560" height="924" fetchpriority="high" decoding="async"><img src="assets/myfit-home.webp" alt="MyFit home screen with daily target and streak" width="560" height="924" fetchpriority="high" decoding="async"><img src="assets/myfit-workout.webp" alt="MyFit workout list for push day" width="560" height="927" loading="lazy" decoding="async"></div>
 
   <div class="feature-row">
     <div class="feature-text">
-      <h3 class="feature-title">Quests and daily rewards</h3>
-      <p class="feature-desc">The home screen has daily and weekly quests that reset on a timer, and each one pays XP and gold when you claim it. A daily login chain pays more each day, up to 100 gold on day 7.</p>
+      <h3 class="feature-title">Today's workout and form guide</h3>
+      <p class="feature-desc">The plan lists each exercise with its sets and reps, and a Start Guided Workout button shows roughly how long it will take. Open an exercise to see what it trains (primary focus, secondary focus and stabilisers) and a short note on form.</p>
     </div>
-    <div class="feature-img"><div class="carousel-wrapper" id="quests-car"><div class="carousel-inner" id="quests-car-inner"><div class="carousel-item"><img src="assets/myfit-home-quests.webp" alt="MyFit home with daily target, streak and quests" loading="lazy"></div><div class="carousel-item"><img src="assets/myfit-daily-reward.webp" alt="MyFit daily reward pop-up with a 7-day chain" loading="lazy"></div></div><button class="carousel-btn btn-prev" onclick="moveSlide(-1, 'quests-car-inner')" aria-label="Previous screenshot">‹</button><button class="carousel-btn btn-next" onclick="moveSlide(1, 'quests-car-inner')" aria-label="Next screenshot">›</button></div></div>
+    <div class="feature-img"><img src="assets/myfit-exercise.webp" alt="MyFit exercise detail for pike push-ups with muscle focus" width="560" height="924" loading="lazy" decoding="async"><p class="shot-note">Pike push-ups: demo, muscles worked and form note.</p></div>
+  </div>
+
+  <div class="feature-row">
+    <div class="feature-text">
+      <h3 class="feature-title">Guided workout</h3>
+      <p class="feature-desc">Pike, diamond and wide push-ups, then a plank, repeated for each round. Short video loops show one rep at a time, a rest timer has pause, +10 seconds and skip, and the workout resumes where you stopped.</p>
+    </div>
+    <div class="feature-text">
+      <h3 class="feature-title">A plan from your max push-ups</h3>
+      <p class="feature-desc">Four short questions (name, age and weight, max push-ups and training background) set up your plan. Wide push-ups start at 10 reps and go up by 5 for every extra 20 max push-ups, up to 50. Pike and diamond push-ups are 20% lower, and the plank hold grows with your max.</p>
+    </div>
   </div>
 
   <div class="feature-row">
     <div class="feature-text">
-      <h3 class="feature-title">Achievements and seasons</h3>
-      <p class="feature-desc">There are 89 achievements across tiered series such as streaks, workouts and time trained. Finishing every scheduled workout in a month earns that month’s Beast badge, and ranks reset each year.</p>
+      <h3 class="feature-title">Training log</h3>
+      <p class="feature-desc">A calendar marks trained days, rest days, missed days and today. Tap a day to see how close you got to the calorie and minute goals. The hourly burn chart is only an illustration for now, and the app says so on the screen.</p>
     </div>
-    <div class="feature-img"><div class="carousel-wrapper" id="ach-car"><div class="carousel-inner" id="ach-car-inner"><div class="carousel-item"><img src="assets/myfit-achievements.webp" alt="MyFit achievements list with progress bars" loading="lazy"></div><div class="carousel-item"><img src="assets/myfit-seasons.webp" alt="MyFit 2026 seasons grid of monthly Beast badges" loading="lazy"></div></div><button class="carousel-btn btn-prev" onclick="moveSlide(-1, 'ach-car-inner')" aria-label="Previous screenshot">‹</button><button class="carousel-btn btn-next" onclick="moveSlide(1, 'ach-car-inner')" aria-label="Next screenshot">›</button></div></div>
+    <div class="carousel-wrapper"><div class="carousel-inner"><div class="carousel-item"><img src="assets/myfit-log.webp" alt="MyFit training log with a month calendar" width="560" height="924" fetchpriority="high" decoding="async"><p class="carousel-cap">The month at a glance.</p></div><div class="carousel-item"><img src="assets/myfit-day.webp" alt="MyFit day detail with calorie, minute and overall rings" width="560" height="926" loading="lazy" decoding="async"><p class="carousel-cap">A single day: calories, minutes and overall.</p></div></div></div>
   </div>
 
   <div class="feature-row">
     <div class="feature-text">
-      <h3 class="feature-title">Guided workout with videos</h3>
-      <p class="feature-desc">Guided mode plays a short video for each exercise, counts reps, runs the rest timer and keeps the screen on. Your plan comes from your max push-ups and training background.</p>
+      <h3 class="feature-title">XP, levels and achievements</h3>
+      <p class="feature-desc">Every set earns XP: 10 per set, 50 extra for a full day and 10 per day of streak. Your level comes from lifetime XP, and a yearly rank from Rookie to Lifer comes from this year's XP. On 31 December everyone drops three ranks. There are 15 achievements, each earned once.</p>
     </div>
-    <div class="feature-img"><img src="assets/myfit-guided.webp" alt="MyFit guided workout showing diamond push-ups with a Start Set button" loading="lazy"></div>
+    <div class="carousel-wrapper"><div class="carousel-inner"><div class="carousel-item"><img src="assets/myfit-profile.webp" alt="MyFit profile with level and XP" width="560" height="924" fetchpriority="high" decoding="async"><p class="carousel-cap">Level and XP to the next level.</p></div><div class="carousel-item"><img src="assets/myfit-achievements.webp" alt="MyFit achievements list" width="560" height="930" loading="lazy" decoding="async"><p class="carousel-cap">Fifteen achievements, each earned once.</p></div></div></div>
   </div>
-  <!-- Feature 4 -->
-  <!-- Live Demo CTA (Fixed Position Out of Grid) -->
+
+  <div class="feature-row">
+    <div class="feature-text">
+      <h3 class="feature-title">An honest leaderboard</h3>
+      <p class="feature-desc">There is no server yet, so the other ten people on the board are made up. They are marked "sample" on the board and in every row, and they gain XP on a fixed schedule every 4 hours. You appear once you have XP this year.</p>
+    </div>
+    <div class="feature-img"><img src="assets/myfit-leaderboard.webp" alt="MyFit leaderboard with a sample data notice" width="560" height="924" loading="lazy" decoding="async"><p class="shot-note">The board says up front that the other names are samples.</p></div>
+  </div>
+
+  <div class="feature-row">
+    <div class="feature-text">
+      <h3 class="feature-title">Goals and chalk</h3>
+      <p class="feature-desc">Three daily and three weekly goals scale with your plan, and you tap Claim for XP and a little chalk. Chalk is the one currency (10 per set). It buys a Streak Shield, a Chalk Ring around your avatar and a Stencil Tag on the leaderboard.</p>
+    </div>
+    <div class="feature-text">
+      <h3 class="feature-title">Looks like a gym wall</h3>
+      <p class="feature-desc">Concrete grey, chalk white and one stencil-paint orange, with stencil headings. There are no accounts. Everything is saved in your browser, so clearing site data clears your progress.</p>
+    </div>
+  </div>
+
   <div class="cta">
-    <h3>Try it yourself</h3>
-    <p>Try the guided workouts, streaks and ranks on your phone or desktop.</p>
-    <a class="btn" href="https://myfit.us.ci/" target="_blank" rel="noopener noreferrer">Launch Live Demo</a>
+    <h3>Try it on your phone</h3>
+    <p>Answer four questions, log a set and watch the streak start.</p>
+    <a class="btn" href="https://myfit.us.ci/" target="_blank" rel="noopener noreferrer">Launch MyFit</a>
   </div>
 </section>
-
-<script>
-  // Advanced Carousel Logic to handle multiple carousels independently
-  const slideState = {
-    'checkout-inner': 0,
-    'admin-inner': 0,
-    'speed-inner': 0
-  };
-  
-  function moveSlide(direction, trackId) {
-    const track = document.getElementById(trackId);
-    const totalSlides = track.children.length;
-    
-    // Update the specific state for this carousel
-    slideState[trackId] = (slideState[trackId] + direction + totalSlides) % totalSlides;
-    
-    // Apply transform
-    track.style.transform = `translateX(-${slideState[trackId] * 100}%)`;
-  }
-</script>
 <a class="back-fab" href="../index.html#work" aria-label="Back to all projects">← Back</a>
 <script src="../fx.js" defer></script>
+<script src="carousel.js" defer></script>
 </body>
 </html>

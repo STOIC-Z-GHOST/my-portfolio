@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ahadu, restaurant website | Nahom</title>
+<meta name="description" content="Ahadu case study: a demo restaurant and café site with a menu, ingredient details, weekend table reservations and an admin area.">
 <link rel="icon" href="assets/nigat-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
 <link rel="preload" href="../fonts/PlayfairDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/SpaceGrotesk-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/ahadu-home.webp" as="image" fetchpriority="high">
 </head>
 <body>
 
@@ -15,7 +17,7 @@
 
 <header class="case-header">
   <h1 class="case-title">Ahadu — Restaurant &amp; Cafe Website</h1>
-  <p class="case-lede">A demo site for an all-day restaurant and café in Addis Ababa: a dark home page, an easy-to-browse menu, table reservations and an admin area.</p>
+  <p class="case-lede">A demo site for an all-day restaurant and café in Addis Ababa: a dark home page, a menu that is easy to browse, table reservations and an admin area.</p>
   <div class="case-tags">
     <span class="case-tag">Next.js</span>
     <span class="case-tag">Postgres</span>
@@ -25,19 +27,22 @@
 </header>
 
 <section class="media-showcase">
-  <div class="video-container">
-    <img src="assets/ahadu-home.jpg" alt="Ahadu home page">
+  <div class="video-container"><img src="assets/ahadu-home.webp" alt="Ahadu home page" width="1400" height="651" fetchpriority="high" decoding="async"></div>
+
+  <div class="feature-row">
+    <div class="feature-text">
+      <h3 class="feature-title">Menu with ingredient details</h3>
+      <p class="feature-desc">The menu is grouped by meal: breakfast, lunch, dinner, drinks and desserts. Dishes carry tags such as vegetarian, vegan, spicy and gluten-free, and the chef's picks get a badge. Each dish opens an ingredient breakdown with allergen notes, and phones show two items per row.</p>
+    </div>
+    <div class="feature-img"><img src="assets/ahadu-menu.webp" alt="Ahadu menu with a chef's pick and meal tabs" width="1400" height="654" loading="lazy" decoding="async"><p class="shot-note">Breakfast tab, with a chef's pick.</p></div>
   </div>
 
   <div class="feature-row">
     <div class="feature-text">
-      <h3 class="feature-title">Menu With Ingredient Details</h3>
-      <p class="feature-desc">The menu is grouped by meal, with tags for vegetarian, vegan, spicy and gluten-free dishes. Each dish opens an ingredient breakdown, and phones show two items per row.</p>
+      <h3 class="feature-title">Reservations that open on weekends</h3>
+      <p class="feature-desc">Booking opens every Saturday and closes at the end of Sunday, with a live countdown to the next window. The form (party size, date, email) checks how many seats are left in each 30-minute slot. A hidden spam field and rate limiting keep bots out, and bookings are saved to Postgres.</p>
     </div>
-    <div class="feature-text">
-      <h3 class="feature-title">Reservations</h3>
-      <p class="feature-desc">A booking form (party size, date, email) checks how many seats are left in each 30-minute slot. A hidden spam field and rate limiting keep bots out. Bookings are saved to Postgres.</p>
-    </div>
+    <div class="feature-img"><img src="assets/ahadu-reservations.webp" alt="Ahadu reservations page with a countdown and booking form" width="1400" height="659" loading="lazy" decoding="async"><p class="shot-note">Countdown to the next booking window, and the visit panel.</p></div>
   </div>
 
   <div class="feature-row">
@@ -59,5 +64,6 @@
 </section>
 <a class="back-fab" href="../index.html#work" aria-label="Back to all projects">← Back</a>
 <script src="../fx.js" defer></script>
+<script src="carousel.js" defer></script>
 </body>
 </html>
