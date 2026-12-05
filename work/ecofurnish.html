@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EcoFurnish, online store | Nahom</title>
 <meta name="description" content="EcoFurnish case study: an online store for recycled-material furniture with multi-currency prices, Chapa payments, an owner admin, driver delivery and a Telegram bot.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#dfe9e9">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nigat">
 <link rel="icon" href="assets/nigat-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
 <link rel="preload" href="../fonts/PlayfairDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -99,18 +105,31 @@
   <div class="feature-row">
     <div class="feature-text">
       <h3 class="feature-title">Telegram bot for the owner</h3>
-      <p class="feature-desc">The bot sends a daily sales digest and answers questions from real database numbers. The AI only words the answer. It does no calculating.</p>
+      <p class="feature-desc">The owner and approved staff can message a Telegram bot. /digest gives a quick business rundown, and one also arrives on a schedule. /stock lists stock levels with colour codes: red under 5, yellow under 15, green from 15. Anyone who has not been approved is told their request was not approved. The AI only words the answers. It does no calculating.</p>
     </div>
-    <div class="feature-text">
-      <h3 class="feature-title">Driver delivery</h3>
-      <p class="feature-desc">A dispatcher assigns orders to approved drivers on a map. Drivers update status through a one-time link, and a "delivered" claim needs the buyer's PIN plus dispatcher approval. The customer gets an email at each step.</p>
-    </div>
+    <div class="carousel-wrapper"><div class="carousel-inner"><div class="carousel-item"><img src="assets/eco-telegram-digest.webp" alt="EcoFurnish Telegram bot answering /digest with a weekly business rundown" width="480" height="823" fetchpriority="high" decoding="async"><p class="carousel-cap">The /digest reply: revenue, orders, customers and the top seller.</p></div><div class="carousel-item"><img src="assets/eco-telegram-stock.webp" alt="EcoFurnish Telegram bot answering /stock with colour-coded stock levels" width="480" height="828" loading="lazy" decoding="async"><p class="carousel-cap">The /stock reply, with a legend for the colours.</p></div><div class="carousel-item"><img src="assets/eco-telegram-denied.webp" alt="EcoFurnish Telegram bot refusing a user who has not been approved" width="480" height="835" loading="lazy" decoding="async"><p class="carousel-cap">Someone who has not been approved is turned away.</p></div></div></div>
   </div>
 
   <div class="feature-row">
     <div class="feature-text">
-      <h3 class="feature-title">Installable and quick</h3>
-      <p class="feature-desc">Installable on phone and desktop, with separate mobile and desktop layouts. Product images are re-encoded to stay small, extra JavaScript is trimmed and security headers are set.</p>
+      <h3 class="feature-title">Driver delivery</h3>
+      <p class="feature-desc">Drivers apply through a public sign-up form, and the dispatcher approves or rejects them (the applicant gets an email). To send an order out, the dispatcher assigns an approved driver, and the buyer gets a delivery PIN by email. Drivers report progress as they go. Approving a claim moves the order on and emails the customer. Declining flags the driver, and three flags blacklist them. A "delivered" claim needs the buyer's PIN.</p>
+    </div>
+    <div class="carousel-wrapper"><div class="carousel-inner"><div class="carousel-item"><img src="assets/eco-dispatch-applications.webp" alt="EcoFurnish dispatcher panel listing driver applications" width="1400" height="409" fetchpriority="high" decoding="async"><p class="carousel-cap">Applications: review driver sign-ups.</p></div><div class="carousel-item"><img src="assets/eco-dispatch-deliveries.webp" alt="EcoFurnish dispatcher panel listing orders ready to assign" width="1400" height="659" loading="lazy" decoding="async"><p class="carousel-cap">Deliveries: orders that are packed and ready to go.</p></div><div class="carousel-item"><img src="assets/eco-dispatch-assign.webp" alt="EcoFurnish assign a driver window with a map" width="1400" height="659" loading="lazy" decoding="async"><p class="carousel-cap">Assign a driver, and drag the pin to correct the address on the map.</p></div><div class="carousel-item"><img src="assets/eco-dispatch-claims.webp" alt="EcoFurnish dispatcher panel with a delivery claim to approve or decline" width="1400" height="398" loading="lazy" decoding="async"><p class="carousel-cap">Claims: approve or decline what a driver reports.</p></div></div></div>
+  </div>
+
+  <div class="feature-row">
+    <div class="feature-text">
+      <h3 class="feature-title">Installs like an app</h3>
+      <p class="feature-desc">EcoFurnish can be added to a phone's home screen and opens like an app. It has a web app manifest, maskable icons and a service worker with an offline page. Pages that handle money, sign-in or admin data are never cached.</p>
+    </div>
+    <div class="feature-img"><img src="assets/installed-apps.webp" alt="EcoFurnish, MyFit and AHADU icons on a phone home screen" width="750" height="196" loading="lazy" decoding="async"><p class="shot-note">EcoFurnish, MyFit and AHADU added to a phone's home screen.</p></div>
+  </div>
+
+  <div class="feature-row">
+    <div class="feature-text">
+      <h3 class="feature-title">Quick to load</h3>
+      <p class="feature-desc">Separate mobile and desktop layouts, product images re-encoded to stay small, extra JavaScript trimmed and security headers set.</p>
     </div>
     <div class="feature-text">
       <h3 class="feature-title">A calmer look</h3>
@@ -127,5 +146,6 @@
 <a class="back-fab" href="../index.html#work" aria-label="Back to all projects">← Back</a>
 <script src="../fx.js" defer></script>
 <script src="carousel.js" defer></script>
+<script src="/pwa.js" defer></script>
 </body>
 </html>

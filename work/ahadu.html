@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ahadu, restaurant website | Nahom</title>
 <meta name="description" content="Ahadu case study: a demo restaurant and café site with a menu, ingredient details, weekend table reservations and an admin area.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#dfe9e9">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nigat">
 <link rel="icon" href="assets/nigat-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
 <link rel="preload" href="../fonts/PlayfairDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -47,6 +53,14 @@
 
   <div class="feature-row">
     <div class="feature-text">
+      <h3 class="feature-title">On your home screen</h3>
+      <p class="feature-desc">Add Ahadu to a phone's home screen and it gets its own icon, so a regular customer can open the menu in one tap.</p>
+    </div>
+    <div class="feature-img"><img src="assets/installed-apps.webp" alt="EcoFurnish, MyFit and AHADU icons on a phone home screen" width="750" height="196" loading="lazy" decoding="async"><p class="shot-note">Ahadu, with my other two apps, on a phone home screen.</p></div>
+  </div>
+
+  <div class="feature-row">
+    <div class="feature-text">
       <h3 class="feature-title">Admin panel (demo mode)</h3>
       <p class="feature-desc">A password-protected admin lets you add, edit and delete menu items and gallery images, and read the reservations. The menu and gallery edits are kept in your own browser on purpose, so anyone can try the admin without changing the real menu. Reservations are the part that is saved for real, shown read-only.</p>
     </div>
@@ -65,5 +79,6 @@
 <a class="back-fab" href="../index.html#work" aria-label="Back to all projects">← Back</a>
 <script src="../fx.js" defer></script>
 <script src="carousel.js" defer></script>
+<script src="/pwa.js" defer></script>
 </body>
 </html>
