@@ -41,29 +41,36 @@ function estimate(pts, todayStr){
 function ymd(n){ return new Intl.DateTimeFormat('en-CA', { timeZone: ADDIS }).format(new Date(Date.now() - n * 864e5)); }
 
 /* ---------- where the rate comes from ----------
-   Group A is asked every time: the bank, the free daily market data, and three free sources with no key.
-   Group B (Open Exchange Rates, Fixer) has monthly request limits on free keys, so it is asked ONLY when
-   group A gave nothing fresh. Add a key as a Vercel environment variable to switch each one on:
-     OPENEXCHANGE_APP_ID   Open Exchange Rates, hourly updates, free plan 1,000 requests a month
-     FIXER_KEY             Fixer, hourly updates, free plan 100 requests a month
-     ALLRATES_KEY          AllRatesToday, the bank boards read hourly
-   Order of preference when the bank cannot be read:
-     currency-api (dated today or yesterday) > Open Exchange Rates > Fixer > ExchangeRate-API > Frankfurter > exchange.et
-   Change ORDER below to re-rank them. */
-const ORDER = ['capi', 'oxr', 'fixer', 'erapi', 'frankfurter', 'exchange.et'];
+   For birr, exchange.et is asked first. It lists what 30 Ethiopian banks charge for US dollars, and the site uses
+   its lowest SELLING rate (the "You need USD" figure), because a birr price has to buy the dollar price back.
+   Order of preference (ORDER below, change it to re-rank):
+     1. exchange.et             lowest bank selling rate, read from its public page
+     2. bank                    the Commercial Bank of Ethiopia board (its own API, or AllRatesToday if ALLRATES_KEY is set)
+     3. capi                    global currency feed, newest copy dated today or yesterday (latest.currency-api.pages.dev)
+     4. erapi                   global currency feed (open.er-api.com)
+     5. oxr, fixer              hourly feeds that need a key; their free plans have monthly limits, so they are asked
+                                only when nothing above gave a fresh rate (OPENEXCHANGE_APP_ID, FIXER_KEY)
+     6. frankfurter             central bank data
+   Then the estimate from the last 7 daily copies, and if nothing works at all, no rate (the site shows dollars).
+   Rate sources 3 to 6 are global mid-market rates, usually about 1% below a bank's selling rate. */
+const ORDER = ['exchange.et', 'bank', 'capi', 'erapi', 'oxr', 'fixer', 'frankfurter'];
 const OXR_KEY = process.env.OPENEXCHANGE_APP_ID, FIXER_KEY = process.env.FIXER_KEY;
 
 function addisDate(ms){ return new Intl.DateTimeFormat('en-CA', { timeZone: ADDIS }).format(new Date(ms)); }
 
-/* exchange.et: its page format could not be checked, so this reads JSON if it is JSON, otherwise looks for the USD row in the page text */
+/* exchange.et's home page lists "You have USD" (the best price a bank pays you) and "You need USD" (the lowest price a bank sells
+   you), each with a bank name and a date, next to the NBE reference rate and a parallel-market USDT figure. Only "You need USD" is
+   used, and it has to sit just above the NBE reference rate, so the parallel-market number can never be picked by mistake. */
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 function scrapeExchangeEt(text){
-  try { const r = pick(JSON.parse(text)); if (r && r.rate) return { rate: r.rate, date: /^\d{4}-\d{2}-\d{2}/.test(r.bankUpdated || '') ? r.bankUpdated.slice(0, 10) : null }; } catch (e) {}
-  const t = String(text).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
-  const m = t.match(/\b(?:USD|US ?Dollar)\b[^0-9]{0,40}(\d{2,3}(?:\.\d{1,6})?)(?:[^0-9]{1,40}(\d{2,3}(?:\.\d{1,6})?))?/i);
+  const t = String(text).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+  const m = t.match(/You need USD\s*(\d{2,3}\.\d{1,6})\s*([A-Za-z][A-Za-z .&'-]{1,40}?)\s+((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{1,2}, \d{4})/i);
   if (!m) return null;
-  const buy = num(m[1]), sell = m[2] ? num(m[2]) : null;
-  const rate = sell && Math.abs(sell - buy) / buy < 0.05 ? sell : buy;     /* a buy and a sell side by side: take the selling rate */
-  return rate > 100 && rate < 300 ? { rate, date: null } : null;
+  const rate = num(m[1]), nbe = num((t.match(/NBE reference rate\s*(\d{2,3}\.\d+)/i) || [])[1]);
+  if (nbe ? (rate < nbe || rate > nbe * 1.06) : (rate < 100 || rate > 300)) return null;
+  const d = m[3].match(/([A-Za-z]+) (\d{1,2}), (\d{4})/);
+  const date = d && MONTHS[d[1].slice(0, 3).toLowerCase()] ? d[3] + '-' + String(MONTHS[d[1].slice(0, 3).toLowerCase()]).padStart(2, '0') + '-' + d[2].padStart(2, '0') : null;
+  return { rate, date, label: 'lowest bank selling rate on exchange.et (' + m[2].trim() + ')' };
 }
 
 function groupA(){
@@ -138,7 +145,7 @@ async function attempt(s){
     const text = await res.text();
     out.sample = text.slice(0, 280).replace(/\s+/g, ' ');
     if (!res.ok) return out;
-    if (s.parse && s.text) { const r = s.parse(text); if (r && r.rate > 50 && r.rate < 500) out.hit = { rate: r.rate, bankUpdated: r.date || ymd(0), market: true, undated: !r.date }; return out; }
+    if (s.parse && s.text) { const r = s.parse(text); if (r && r.rate > 50 && r.rate < 500) out.hit = { rate: r.rate, bankUpdated: r.date || ymd(0), market: true, undated: !r.date, label: r.label }; return out; }
     let j; try { j = JSON.parse(text); } catch (e) { out.sample = '[not JSON] ' + out.sample; return out; }   /* pages that load rates with JavaScript have no data to read */
     if (s.parse) { const r = s.parse(j); if (r && r.rate > 50 && r.rate < 500) out.hit = { rate: r.rate, bankUpdated: r.date || ymd(0), market: true, undated: !r.date }; }
     else if (s.via === 'allratestoday' && j && typeof j === 'object' && num(j.sell) !== null) out.hit = { rate: num(j.sell), bankUpdated: j.bank_updated_at || null };
@@ -149,16 +156,19 @@ async function attempt(s){
   return out;
 }
 
-/* Runs group A but does not wait for slow stragglers: it stops as soon as a bank rate arrives, or shortly after the free daily data is in */
+/* Runs group A but does not wait for slow stragglers. It stops as soon as exchange.et answers, or once exchange.et has failed and
+   the free daily data is in, or shortly after the free daily data is in (a short moment for exchange.et and the bank). */
 function runA(list, graceMs, ok){
   return new Promise(resolve => {
-    const results = []; let pending = list.length, capiLeft = list.filter(x => x.src === 'capi').length, timer = null; const t0 = Date.now();
+    const results = []; let pending = list.length, capiLeft = list.filter(x => x.src === 'capi').length, etLeft = list.filter(x => x.src === 'exchange.et').length, etHit = false, timer = null; const t0 = Date.now();
     const finish = () => { clearTimeout(timer); resolve(results.slice()); };
     list.forEach(sx => attempt(sx).then(r => {
-      results.push(r); pending--; if (sx.src === 'capi') capiLeft--;
-      if (ok(r) && !r.hit.market) return finish();                      /* a bank rate is the best answer, so stop waiting */
-      if (pending === 0) return finish();
-      if (capiLeft === 0 && !timer) timer = setTimeout(finish, Math.max(0, graceMs - (Date.now() - t0)));   /* daily data is in: give the bank a short moment */
+      results.push(r); pending--;
+      if (sx.src === 'capi') capiLeft--;
+      if (sx.src === 'exchange.et') { etLeft--; if (ok(r)) etHit = true; }
+      if (etHit || pending === 0) return finish();
+      if (etLeft === 0 && capiLeft === 0 && results.some(ok)) return finish();
+      if (capiLeft === 0 && !timer) timer = setTimeout(finish, Math.max(0, graceMs - (Date.now() - t0)));
     }));
   });
 }
@@ -169,27 +179,43 @@ module.exports = async (req, res) => {
   if (!debug && cache && Date.now() - cache.t < 600000) { res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=300'); return res.status(200).send(JSON.stringify(cache.v)); }
   const ok = r => r.hit && r.hit.rate > 50 && r.hit.rate < 500;
   const recent = r => ok(r) && String(r.hit.bankUpdated).slice(0, 10) >= ymd(1);      /* dated today or yesterday */
-  const resA = await runA(groupA(), 2200, ok);                           /* all at once, so the function stays well under 10 seconds */
+  const resA = await runA(groupA(), 2200, ok);
   const all = resA.slice();
   const now = () => new Date().toISOString();
+  const r2 = n => Math.round(n * 100) / 100;
   const capiPts = resA.filter(r => r.src === 'capi' && ok(r)).map(r => ({ d: r.hit.bankUpdated, e: r.hit.rate }));
   const est = estimate(capiPts, ymd(0));
-  const bank = resA.find(r => ok(r) && !r.hit.market);                   /* 1. a readable bank rate comes first, as posted */
-  let v = null, how = '';
-  if (bank) { v = { rate: bank.hit.rate, kind: 'bank', source: bank.via ? 'AllRatesToday (Commercial Bank of Ethiopia board)' : 'Commercial Bank of Ethiopia', via: bank.via === 'allratestoday' ? 'allratestoday' : null, checkedAt: now(), bankUpdated: bank.hit.bankUpdated }; how = 'bank'; }
-  else if (est && est.newestDate >= ymd(1)) { v = { rate: est.newest, kind: 'market', source: 'Market rate (currency-api), newest copy', via: null, days: 1, method: 'newest', asOf: est.newestDate, checkedAt: now(), bankUpdated: est.newestDate }; how = 'currency-api newest'; }
-  else {
+  const capiFresh = !!(est && est.newestDate >= ymd(1));
+  const choose = list => {                                              /* the first source in ORDER that has a fresh rate */
+    for (const key of ORDER) {
+      if (key === 'bank') { const g = list.find(r => ok(r) && !r.hit.market); if (g) return { key, g }; }
+      else if (key === 'capi') { if (capiFresh) return { key }; }
+      else { const g = list.find(r => r.src === key && recent(r)); if (g) return { key, g }; }
+    }
+    return null;
+  };
+  let choice = choose(resA);
+  if (!choice) {
     const resB = await Promise.all(groupB().map(async s => { const a = await attempt(s); return !ok(a) && s.alt ? attempt({ ...s, url: s.alt }) : a; }));   /* keys with monthly limits are used only when nothing fresh came back above */
     all.push(...resB);
-    const pool = resA.concat(resB).filter(r => r.src && r.src !== 'capi' && recent(r)).sort((x, y) => ORDER.indexOf(x.src) - ORDER.indexOf(y.src));
-    const g = pool[0];
-    if (g) { v = { rate: Math.round(g.hit.rate * 100) / 100, kind: 'market', source: 'Market rate (' + g.via + ')', via: g.via, days: 1, method: 'newest', asOf: String(g.hit.bankUpdated).slice(0, 10), checkedAt: now(), bankUpdated: g.hit.bankUpdated }; how = g.src; }
-    else if (est) { v = { rate: est.rate, kind: 'market', source: 'Market rate (currency-api), ' + est.method + ' of ' + est.days + ' days', via: null, days: est.days, method: est.method, asOf: est.days > 1 ? ymd(0) : est.latestDate, average: est.average, latest: est.latest, checkedAt: now(), bankUpdated: est.latestDate }; how = '7-day estimate'; }
+    choice = choose(resA.concat(resB));
+  }
+  let v = null, how = '';
+  if (choice) {
+    const { key, g } = choice; how = key;
+    if (key === 'exchange.et') v = { rate: r2(g.hit.rate), kind: 'bank', source: g.hit.label, label: g.hit.label, via: 'exchange.et', checkedAt: now(), bankUpdated: g.hit.bankUpdated };
+    else if (key === 'bank') v = { rate: g.hit.rate, kind: 'bank', source: g.via ? 'AllRatesToday (Commercial Bank of Ethiopia board)' : 'Commercial Bank of Ethiopia', via: g.via === 'allratestoday' ? 'allratestoday' : null, checkedAt: now(), bankUpdated: g.hit.bankUpdated };
+    else if (key === 'capi') v = { rate: est.newest, kind: 'market', source: 'Market rate (currency-api), newest copy', via: null, days: 1, method: 'newest', asOf: est.newestDate, checkedAt: now(), bankUpdated: est.newestDate };
+    else v = { rate: r2(g.hit.rate), kind: 'market', source: 'Market rate (' + g.via + ')', via: g.via, days: 1, method: 'newest', asOf: String(g.hit.bankUpdated).slice(0, 10), checkedAt: now(), bankUpdated: g.hit.bankUpdated };
+  } else if (est) {
+    how = '7-day estimate';
+    v = { rate: est.rate, kind: 'market', source: 'Market rate (currency-api), ' + est.method + ' of ' + est.days + ' days', via: null, days: est.days, method: est.method, asOf: est.days > 1 ? ymd(0) : est.latestDate, average: est.average, latest: est.latest, checkedAt: now(), bankUpdated: est.latestDate };
   }
   if (!v) v = { rate: null };
-  if (debug) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).send(JSON.stringify({ result: v, chosen: how || 'none', addisDate: ymd(0), keys: { openexchange: !!OXR_KEY, fixer: !!FIXER_KEY, allratestoday: !!process.env.ALLRATES_KEY }, attempts: all.map(r => ({ src: r.src || (r.hit && !r.hit.market ? 'bank' : null), url: r.url, status: r.status, type: r.type, ms: r.ms, found: r.hit ? r.hit.rate : null, date: r.hit ? r.hit.bankUpdated : null, sample: r.sample })) }, null, 2)); }
+  if (debug) { res.setHeader('Cache-Control', 'no-store'); return res.status(200).send(JSON.stringify({ result: v, chosen: how || 'none', order: ORDER, addisDate: ymd(0), keys: { openexchange: !!OXR_KEY, fixer: !!FIXER_KEY, allratestoday: !!process.env.ALLRATES_KEY }, attempts: all.map(r => ({ src: r.src || (r.hit && !r.hit.market ? 'bank' : null), url: r.url, status: r.status, type: r.type, ms: r.ms, found: r.hit ? r.hit.rate : null, date: r.hit ? r.hit.bankUpdated : null, label: r.hit && r.hit.label, sample: r.sample })) }, null, 2)); }
   if (v.rate) { cache = { t: Date.now(), v }; res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=300'); }
   else res.setHeader('Cache-Control', 's-maxage=120');
   return res.status(200).send(JSON.stringify(v));
 };
 module.exports.estimate = estimate;   /* exported only so the maths can be tested */
+module.exports.scrapeExchangeEt = scrapeExchangeEt;

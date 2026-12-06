@@ -5,12 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ahadu, restaurant website | Nahom</title>
 <meta name="description" content="Ahadu case study: a demo restaurant and café site with a menu, ingredient details, weekend table reservations and an admin area.">
-<link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#dfe9e9">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Nigat">
 <link rel="icon" href="assets/nigat-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
 <link rel="preload" href="../fonts/PlayfairDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,7 +17,7 @@
 
 <header class="case-header">
   <h1 class="case-title">Ahadu — Restaurant &amp; Cafe Website</h1>
-  <p class="case-lede">A demo site for an all-day restaurant and café in Addis Ababa: a dark home page, a menu that is easy to browse, table reservations and an admin area.</p>
+  <p class="case-lede">A demo site for an all-day restaurant and café in Addis Ababa: a dark home page, a menu that is easy to browse, table reservations, an admin area, and an app you can install.</p>
   <div class="case-tags">
     <span class="case-tag">Next.js</span>
     <span class="case-tag">Postgres</span>
@@ -33,7 +27,7 @@
 </header>
 
 <section class="media-showcase">
-  <div class="video-container"><img src="assets/ahadu-home.webp" alt="Ahadu home page" width="1400" height="651" fetchpriority="high" decoding="async"></div>
+  <div class="video-container"><img src="assets/ahadu-home.webp" alt="Ahadu home page" width="1400" height="658" fetchpriority="high" decoding="async"></div>
 
   <div class="feature-row">
     <div class="feature-text">
@@ -46,17 +40,25 @@
   <div class="feature-row">
     <div class="feature-text">
       <h3 class="feature-title">Reservations that open on weekends</h3>
-      <p class="feature-desc">Booking opens every Saturday and closes at the end of Sunday, with a live countdown to the next window. The form (party size, date, email) checks how many seats are left in each 30-minute slot. A hidden spam field and rate limiting keep bots out, and bookings are saved to Postgres.</p>
+      <p class="feature-desc">Booking opens every Saturday and closes at the end of Sunday, with a live countdown to the next window. The visit panel lists the hours, weekend brunch (Saturday and Sunday, 9 AM to 2 PM) and the buna coffee ceremony. The form (party size, date, email) checks how many seats are left in each 30-minute slot. A hidden spam field and rate limiting keep bots out, and bookings are saved to Postgres.</p>
     </div>
     <div class="feature-img"><img src="assets/ahadu-reservations.webp" alt="Ahadu reservations page with a countdown and booking form" width="1400" height="659" loading="lazy" decoding="async"><p class="shot-note">Countdown to the next booking window, and the visit panel.</p></div>
   </div>
 
   <div class="feature-row">
     <div class="feature-text">
-      <h3 class="feature-title">On your home screen</h3>
-      <p class="feature-desc">Add Ahadu to a phone's home screen and it gets its own icon, so a regular customer can open the menu in one tap.</p>
+      <h3 class="feature-title">Home on a phone</h3>
+      <p class="feature-desc">The splash scales down to a phone, with the name in Ge'ez script under the English one. The line under it is about buna, weekend brunch and late dinners.</p>
     </div>
-    <div class="feature-img"><img src="assets/installed-apps.webp" alt="EcoFurnish, MyFit and AHADU icons on a phone home screen" width="750" height="196" loading="lazy" decoding="async"><p class="shot-note">Ahadu, with my other two apps, on a phone home screen.</p></div>
+    <div class="feature-img"><img src="assets/ahadu-mobile.webp" alt="Ahadu home page on a phone" width="480" height="828" loading="lazy" decoding="async"><p class="shot-note">The home page on a phone.</p></div>
+  </div>
+
+  <div class="feature-row">
+    <div class="feature-text">
+      <h3 class="feature-title">Installs like an app</h3>
+      <p class="feature-desc">Ahadu can be installed from the browser with its own icon. It has a web app manifest and a service worker with a friendly offline page. Pages load from the network first, so the menu is never out of date, and reservations and the admin area always go to the server.</p>
+    </div>
+    <div class="feature-img"><img src="assets/installed-apps.webp" alt="EcoFurnish, Ahadu, MyFit and Nigat icons on a phone home screen" width="750" height="196" loading="lazy" decoding="async"><p class="shot-note">Ahadu, with my other apps, on a phone home screen.</p></div>
   </div>
 
   <div class="feature-row">
@@ -66,7 +68,7 @@
     </div>
     <div class="feature-text">
       <h3 class="feature-title">Design</h3>
-      <p class="feature-desc">An animated splash, a dark home page and a lighter menu for easy reading, plus a preview image and per-page metadata. I can re-skin it for a client's own restaurant.</p>
+      <p class="feature-desc">An animated splash, a dark home page and a lighter menu for easy reading, plus a preview image and per-page metadata. The name also appears in Ge'ez script (አሐዱ). I can re-skin it for a client's own restaurant.</p>
     </div>
   </div>
 
@@ -79,6 +81,5 @@
 <a class="back-fab" href="../index.html#work" aria-label="Back to all projects">← Back</a>
 <script src="../fx.js" defer></script>
 <script src="carousel.js" defer></script>
-<script src="/pwa.js" defer></script>
 </body>
 </html>

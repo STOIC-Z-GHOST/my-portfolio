@@ -83,7 +83,7 @@ var off=$('.offer');
 if(off){var bb=document.createElement('p');bb.className='qb-or reveal';bb.innerHTML='Want to see the price move as you pick? <button type="button" class="qb-link" data-go="3:1">Build your own quote</button>';off.after(bb)}
 if(CFG.hide.indexOf('wa')>-1)document.querySelectorAll('.contact-row a[href*="wa.me"]').forEach(function(a){a.hidden=true});
 
-var FX={rate:0,live:0,at:'',via:'',kind:'',days:0,stale:0};   /* no fixed rate: with no live, estimated or remembered rate the site shows dollars only */
+var FX={rate:0,live:0,at:'',via:'',kind:'',days:0,stale:0,label:''};   /* no fixed rate: with no live, estimated or remembered rate the site shows dollars only */
 function etbR(u){var e=u*FX.rate,s=e>=50000?500:100;return (Math.round(e/s)*s).toLocaleString()}
 function haveRate(){return FX.rate>0}
 function money(u){return S.cur==='USD'?'$'+Math.round(u).toLocaleString():etbR(u)+' ETB'}
@@ -116,7 +116,7 @@ function fxDay(){try{return new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Ad
 function fxText(){
   if(FX.live&&!FX.stale&&FX.kind==='market')return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB (market rate'+(FX.days>1?', estimated from the last '+FX.days+' days':'')+(CFG.margin?' plus '+CFG.margin+'% for bank charges':'')+', '+fxDay()+'). Banks and exchange offices can use a different rate.';
   if(FX.live&&FX.stale)return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB, the last rate this device saw ('+fxDay()+'). The live rate could not be read just now.';
-  if(FX.live)return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB, the Commercial Bank of Ethiopia selling rate, checked '+fxAt()+'.';
+  if(FX.live)return '1 USD = '+FX.rate.toLocaleString(undefined,{maximumFractionDigits:2})+' ETB, '+(FX.label||'the Commercial Bank of Ethiopia selling rate')+', checked '+fxAt()+'.';
   return 'not available right now.';
 }
 function applyFx(){
@@ -125,7 +125,7 @@ function applyFx(){
   document.querySelectorAll('.rc-top [data-cur="ETB"]').forEach(function(b){b.hidden=!haveRate()});
   if(haveRate())document.querySelectorAll('[data-etb]').forEach(function(e){e.textContent=etbR(+e.dataset.etb)});
   var f=$('#fx');if(f)f.textContent=FX.live?'Birr amounts use '+fxText():haveRate()?'':'Birr amounts are '+fxText()+' Prices are shown in US dollars.';
-  var AT={allratestoday:['https://allratestoday.com/',' Rates via AllRatesToday.'],'er-api':['https://www.exchangerate-api.com',' Rates by Exchange Rate API.']}[FX.via];   /* sources that ask for a credit link */
+  var AT={allratestoday:['https://allratestoday.com/',' Rates via AllRatesToday.'],'er-api':['https://www.exchangerate-api.com',' Rates by Exchange Rate API.'],'exchange.et':['https://exchange.et',' Rates via exchange.et.']}[FX.via];   /* sources that ask for a credit link */
   if(f&&FX.live&&!FX.stale&&AT){var al=document.createElement('a');al.href=AT[0];al.target='_blank';al.rel='noopener noreferrer';al.textContent=AT[1];f.appendChild(al)}
   if(dlg&&dlg.open)paint();
 }
@@ -318,10 +318,10 @@ function rec2(max){
   say('Closest fit: '+best.lv+', '+best.n+(best.now>max?' (a little above your budget, but it is the smallest one)':'')+', from $'+best.now.toLocaleString()+'.');
   ask([['Choose it',function(){bot.hidden=true;open(best.i,2)}],['Customise it',function(){bot.hidden=true;open(best.i,1)}],['Start over',home]]);
 }
-function useRate(rate,kind,at,via,days,restored){FX.rate=kind==='market'?rate*(1+(CFG.margin||0)/100):rate;FX.live=1;FX.stale=restored?1:0;FX.kind=kind||'bank';FX.via=via||'';FX.days=days||0;FX.at=at||new Date().toISOString();
-  if(!restored)try{localStorage.setItem('nigat-rate',JSON.stringify({r:rate,k:kind||'bank',at:FX.at,v:FX.via,d:FX.days,t:Date.now()}))}catch(e){}}
+function useRate(rate,kind,at,via,days,restored,label){FX.rate=kind==='market'?rate*(1+(CFG.margin||0)/100):rate;FX.live=1;FX.stale=restored?1:0;FX.kind=kind||'bank';FX.via=via||'';FX.label=label||'';FX.days=days||0;FX.at=at||new Date().toISOString();
+  if(!restored)try{localStorage.setItem('nigat-rate',JSON.stringify({r:rate,k:kind||'bank',at:FX.at,v:FX.via,d:FX.days,l:FX.label,t:Date.now()}))}catch(e){}}
 /* a rate this device saw in the last 14 days is the last resort before showing dollars only */
-function restoreRate(){try{var o=JSON.parse(localStorage.getItem('nigat-rate')||'null');if(o&&o.r>50&&o.r<500&&Date.now()-o.t<14*864e5){useRate(o.r,o.k,o.at,o.v,o.d,1);return true}}catch(e){}return false}
+function restoreRate(){try{var o=JSON.parse(localStorage.getItem('nigat-rate')||'null');if(o&&o.r>50&&o.r<500&&Date.now()-o.t<14*864e5){useRate(o.r,o.k,o.at,o.v,o.d,1,o.l);return true}}catch(e){}return false}
 function addisDay(n){return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa'}).format(new Date(Date.now()-n*864e5))}
 /* same maths as api/rate.js: read the last 7 daily copies, drop odd readings, fit a line and read it at today (average if under 4 days) */
 function estimate(pts){
@@ -360,8 +360,7 @@ function tryMarket(){
       useRate(r.rate,'market',r.days>1?new Date().toISOString():r.latestDate+'T12:00:00Z','',r.days)});   /* second fallback: estimate from the last 7 days */
   });
 }
-/* 1) the bank's own public API, asked straight from the visitor's browser (it often cannot be reached from the hosting servers). 2) the site's own /api/rate (bank rate, newest market rate, or the 7-day estimate). 3) the same market data read straight from the browser. 4) the last rate this device saw. 5) nothing: dollars only */
-var DIRECT=0;
+/* 1) the site's own /api/rate: exchange.et first, then the bank, then the free market feeds (the order is in api/rate.js). 2) if the server cannot answer: the bank's own public API, asked from this browser. 3) the market feeds, asked from this browser. 4) the last rate this device saw. 5) nothing: dollars only */
 function cbeDirect(){
   var days=[addisDay(0),addisDay(1),addisDay(2)];            /* weekends and holidays have no board, so look back a couple of days */
   function one(i){
@@ -377,8 +376,11 @@ function cbeDirect(){
   return one(0);
 }
 restoreRate();CUR=PREF==='ETB'&&haveRate()?'ETB':'USD';S.cur=CUR;skin();
-cbeDirect().then(function(a){DIRECT=1;useRate(a.r,'bank',a.d+'T12:00:00Z','',0);applyFx()},function(){});
-fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){if(DIRECT)return;if(d&&d.rate>50&&d.rate<500)useRate(+d.rate,d.kind==='market'?'market':'bank',d.kind==='market'&&d.asOf?d.asOf+'T12:00:00Z':d.checkedAt,d.via,d.days);else throw 0}).catch(function(){return DIRECT?0:tryMarket()}).then(applyFx,applyFx);
+fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){
+  if(d&&d.rate>50&&d.rate<500)useRate(+d.rate,d.kind==='market'?'market':'bank',d.kind==='market'&&d.asOf?d.asOf+'T12:00:00Z':d.checkedAt,d.via,d.days,0,d.label);else throw 0})
+  .catch(function(){return cbeDirect().then(function(a){useRate(a.r,'bank',a.d+'T12:00:00Z','',0)})})   /* the server could not answer: ask the bank from this browser */
+  .catch(function(){return tryMarket()})
+  .then(applyFx,applyFx);
 fab.onclick=function(){if(!bot.hidden&&bot.classList.contains('min')){setMin(0);return}bot.hidden=!bot.hidden;if(!bot.hidden)setMin(0);if(!bot.hidden&&!started){started=1;say('Hi, I am the Nigat helper. Ask me anything about plans, prices or how it works, or pick an option below. I am automated, so for anything important Nahom answers himself.');home()}};
 function setMin(v){bot.classList.toggle('min',!!v);var m=$('.bot-min',bot);m.setAttribute('aria-label',v?'Open the chat':'Minimise the chat');if(!v)log.scrollTop=log.scrollHeight}
 $('.bot-x',bot).onclick=function(){bot.hidden=true};
