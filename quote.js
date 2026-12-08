@@ -50,7 +50,8 @@ var CFG={
 };
 var $=function(s,r){return (r||document).querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var T=[],MN=['January','February','March','April','May','June','July','August','September','October','November','December'],now=new Date();
-var S={sheet:0,cur:'USD',t:0,a:{},self:{},rush:0,other:'',step:1,name:'',note:'',mode:'est',date:'',tm:[0,0,0],tset:0,tz:'',cy:now.getFullYear(),cm:now.getMonth()};
+var TG=null;   /* set when this page runs inside Telegram as a Mini App */
+var S={sheet:0,cur:'USD',t:0,a:{},self:{},rush:0,other:'',step:1,name:'',note:'',email:'',tg:'',ph:'',sent:null,sending:0,mode:'est',date:'',tm:[0,0,0],tset:0,tz:'',cy:now.getFullYear(),cm:now.getMonth()};
 var bo=-now.getTimezoneOffset();CFG.tz.forEach(function(z){if(z[0]===bo)S.tz=String(bo)});
 
 function tzl(m){var a=Math.abs(m);return 'UTC'+(m<0?'−':'+')+Math.floor(a/60)+(a%60?':'+('0'+a%60).slice(-2):'')}
@@ -223,14 +224,52 @@ function render(){
     h+='<label class="qb-l">Anything else? <i>(optional)</i><textarea id="qb-note" rows="2" maxlength="300">'+esc(S.note)+'</textarea></label><p class="qb-note" id="qb-hint"></p>'+
       '<div class="qb-nav"><button type="button" class="qb-b" data-step="1">Back</button><button type="button" class="qb-b main" id="qb-go" data-step="3" data-short="Send">Send my estimate</button></div>';
   }else{
-    var pl=[['tg','Telegram','Fastest reply. Paste your copied estimate into the chat.',/t\.me/],['ms','Messenger','Paste your copied estimate into a message.',/m\.me/],['em','Email','Opens your email app with the details ready to send.',/^mailto:/],['wa','WhatsApp','Opens WhatsApp with the details already typed.',/wa\.me/]];
-    h='<h3>Where should we send it?</h3><p class="qb-note">Pick the one you use most. Nahom replies there.</p><div class="qb-ch">';
-    pl.forEach(function(p){if(CFG.hide.indexOf(p[0])>-1||!link(p[3]))return;h+='<button type="button" class="qb-card" data-pl="'+p[0]+'"><b>'+p[1]+'</b><small>'+p[2]+'</small></button>'});
-    h+='</div><p class="qb-note" id="qb-m"></p><div class="qb-nav"><button type="button" class="qb-b" data-step="2">Back</button><span></span></div>';
+    var pl=[['tg','Telegram','Fastest reply. Paste your copied estimate into the chat.',/t\.me/],['ms','Messenger','Paste your copied estimate into a message.',/m\.me/],['em','Email','Opens your email app with the details ready to send.',/^mailto:/,'If you use this option, please check your spam folder for our reply and mark it as "Not spam".'],['wa','WhatsApp','Opens WhatsApp with the details already typed.',/wa\.me/]];
+    if(S.sent){
+      h='<div class="qb-done"><h3>Sent</h3><p>Thanks for contacting us! We will be in touch soon with your price and all the details.</p>'+(S.sent.email?'<p class="qb-note">We emailed you a confirmation. If you do not see it, check your spam folder and mark it as "Not spam".</p>':'')+(TG?'<p class="qb-note">Nahom will reply to you here in Telegram.</p>':'')+'</div><div class="qb-nav"><button type="button" class="qb-b" data-step="1">Change my estimate</button><span></span></div>';
+    }else{
+      h='<h3>Send it to Nahom</h3><p class="qb-note">'+(TG?'Nahom will reply to you here in Telegram. An email is optional.':'Leave at least one way to reach you. Nahom replies there.')+'</p>'+
+        '<label class="qb-l">Email <i>(optional)</i><input id="qb-em" type="email" autocomplete="email" maxlength="120" value="'+esc(S.email)+'"></label>'+
+        (TG?'':'<label class="qb-l">Telegram username <i>(optional)</i><input id="qb-tgu" autocomplete="off" maxlength="33" placeholder="@username" value="'+esc(S.tg)+'"></label><label class="qb-l">Phone or WhatsApp <i>(optional)</i><input id="qb-ph" type="tel" autocomplete="tel" maxlength="30" value="'+esc(S.ph)+'"></label>')+
+        '<p class="qb-note">If you add an email, we send a confirmation there. Please check your spam folder and mark it as "Not spam".</p>'+
+        '<input id="qb-hp" class="qb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+        '<p class="qb-note" id="qb-hint3"></p><p class="qb-note" id="qb-m"></p><div class="qb-nav"><button type="button" class="qb-b" data-step="2">Back</button><button type="button" class="qb-b main" id="qb-now" data-short="Send">Send now</button></div>';
+      if(!TG){
+        var cards='';
+        pl.forEach(function(p){if(CFG.hide.indexOf(p[0])>-1||!link(p[3]))return;cards+='<button type="button" class="qb-card" data-pl="'+p[0]+'"><b>'+p[1]+'</b><small>'+p[2]+'</small>'+(p[4]?'<small class="qb-spam">'+p[4]+'</small>':'')+'</button>'});
+        if(cards)h+='<h4 class="qb-or">Or send it yourself</h4><div class="qb-ch">'+cards+'</div>';
+      }
+    }
   }
   body.innerHTML=h;paint();ok();
 }
-function ok(){var b=$('#qb-go'),m=missing(),hn=$('#qb-hint');if(b){b.disabled=!!m.length;if(hn)hn.textContent=m.length?'Still needed: '+m.join(', ')+'.':''}syncBar()}
+var EM=/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
+function contactMissing(){
+  var e=S.email.trim(),t=S.tg.trim(),p=S.ph.trim();
+  if(e&&!EM.test(e))return 'Check your email address.';
+  if(TG)return '';                       /* inside Telegram the visitor is already known */
+  if(t&&!/^@?[A-Za-z0-9_]{5,32}$/.test(t))return 'Check your Telegram username.';
+  if(p&&!/^[+\d][\d\s()-]{6,19}$/.test(p))return 'Check your phone number.';
+  if(!e&&!t&&!p)return 'Add an email, a Telegram username or a phone number so Nahom can reply.';
+  return '';
+}
+function ok(){var b=$('#qb-go'),m=missing(),hn=$('#qb-hint');if(b){b.disabled=!!m.length;if(hn)hn.textContent=m.length?'Still needed: '+m.join(', ')+'.':''}
+  var nb=$('#qb-now');if(nb){var cm=contactMissing();nb.disabled=!!cm||!!S.sending;var h3=$('#qb-hint3');if(h3)h3.textContent=cm}
+  syncBar()}
+/* sends the estimate through the site: it reaches Nahom on Telegram (and by email), and the visitor gets an automatic reply by email */
+function sendNow(){
+  var cm=contactMissing();if(cm||S.sending)return;
+  var btn=$('#qb-now'),sm=$('#qb-m'),hp=$('#qb-hp');
+  S.sending=1;btn.disabled=true;btn.textContent='Sending…';if(sm)sm.textContent='';
+  function fail(msg,st){
+    S.sending=0;var b=$('#qb-now');if(b){b.disabled=false;b.textContent='Send now'}
+    var m=$('#qb-m');if(m)m.textContent=(st===503||!msg?'Sending from the site is not available right now.':msg)+(TG?'':' You can still send it yourself with the options below.');
+  }
+  fetch('/api/quote',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:S.name.trim(),email:S.email.trim(),telegram:S.tg.trim(),phone:S.ph.trim(),notes:S.note.trim(),text:summary(),mode:S.mode,hp:hp?hp.value:'',initData:TG?TG.initData:''})})
+    .then(function(r){return r.json().catch(function(){return {ok:false}}).then(function(j){return {r:r,j:j}})})
+    .then(function(x){if(x.j&&x.j.ok){S.sending=0;S.sent={email:x.j.email==='sent'};render()}else fail(x.j&&x.j.error,x.r.status)})
+    .catch(function(){fail()});
+}
 function paint(){
   var c=calc();
   CFG.addons.forEach(function(a){var r=$('[data-a="'+a.id+'"]',body);if(!r||r.classList.contains('inc'))return;var q=S.a[a.id]||0,sf=S.self[a.id];
@@ -261,7 +300,7 @@ function send(p){
   go(u);
   var again='<a href="'+esc(u)+'"'+(p==='em'?'':' target="_blank" rel="noopener noreferrer"')+'>Open '+nm+' again</a>';
   if(p==='tg'||p==='ms')sm.innerHTML=(copied?'Estimate copied. Paste it into the chat. ':'Could not copy it automatically, so copy the text below and paste it into the chat. ')+again+(copied?'':'<textarea class="qb-copy" readonly></textarea>');
-  else sm.innerHTML='If '+nm+' did not open, '+again.charAt(0).toLowerCase()+again.slice(1)+', or copy the text below and send it yourself.<textarea class="qb-copy" readonly></textarea>';
+  else sm.innerHTML='If '+nm+' did not open, '+again.charAt(0).toLowerCase()+again.slice(1)+', or copy the text below and send it yourself.'+(p==='em'?' Please check your spam folder for our reply and mark it as "Not spam".':'')+'<textarea class="qb-copy" readonly></textarea>';
   var ta=$('.qb-copy',sm);if(ta){ta.value=m;ta.onfocus=function(){ta.select()}}
 }
 dlg.addEventListener('click',function(e){
@@ -269,6 +308,7 @@ dlg.addEventListener('click',function(e){
   if(x===dlg||(b&&b.classList.contains('qb-x'))){dlg.close();return}
   if(x.classList.contains('qb-scrim')){setSheet(0);return}
   if(!b||b.disabled)return;
+  if(b.id==='qb-now'){sendNow();return}
   var d=b.dataset;
   if(b.classList.contains('rc-tog')){setSheet(S.sheet?0:1);return}
   if(b.classList.contains('rc-min')){setSheet(0);return}
@@ -297,6 +337,9 @@ dlg.addEventListener('change',function(e){var i=e.target.id;
 dlg.addEventListener('input',function(e){var i=e.target.id;
   if(i==='qb-n'){S.name=e.target.value;ok()}
   if(i==='qb-note')S.note=e.target.value;
+  if(i==='qb-em'){S.email=e.target.value;ok()}
+  if(i==='qb-tgu'){S.tg=e.target.value;ok()}
+  if(i==='qb-ph'){S.ph=e.target.value;ok()}
   if(i==='qb-other'){S.other=e.target.value;paint()}
 });
 document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){var p=b.dataset.go.split(':');open(p[0],p[1])}});
@@ -304,7 +347,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-go]'
 /* helper bot */
 var fab=document.createElement('button');fab.className='bot-fab';fab.type='button';fab.setAttribute('aria-label','Open the Nigat helper');fab.innerHTML='<img src="work/assets/nigat-mark.svg" alt="" width="26" height="25"><span>Need help?</span>';
 var bot=document.createElement('div');bot.className='bot';bot.hidden=true;bot.setAttribute('role','dialog');bot.setAttribute('aria-label','Nigat helper');
-bot.innerHTML='<div class="bot-h"><b>Nigat helper</b><span class="bot-btns"><button type="button" class="bot-big" aria-label="Make the chat bigger" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9 7M2 14l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="bot-min" aria-label="Minimise the chat"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" class="bot-x" aria-label="Close the chat">×</button></span></div><div class="bot-log" aria-live="polite"></div><div class="bot-o"></div><form class="bot-f"><input id="bot-q" type="text" maxlength="400" placeholder="Ask me anything" autocomplete="off" aria-label="Your question"><button type="submit" class="qb-b main">Send</button></form><p class="bot-n">Automated assistant. Please do not share passwords, ID numbers or payment details.</p>';
+bot.innerHTML='<div class="bot-h"><b>Nigat helper</b><span class="bot-btns"><button type="button" class="bot-big" aria-label="Make the chat bigger" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9 7M2 14l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="bot-min" aria-label="Minimise the chat"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" class="bot-x" aria-label="Close the chat">×</button></span></div><div class="bot-log" aria-live="polite"></div><div class="bot-o"></div><form class="bot-f"><input id="bot-q" type="text" maxlength="400" placeholder="Ask me anything" autocomplete="off" aria-label="Your question"><button type="submit" class="qb-b main">Send</button></form><p class="bot-n">Prices are in US dollars. <a href="pricing.html#pricing">Check birr prices (live rate)</a><br>Automated assistant. Please do not share passwords, ID numbers or payment details.</p>';
 document.body.appendChild(fab);document.body.appendChild(bot);
 var log=$('.bot-log',bot),ops=$('.bot-o',bot),started=0,pick={};
 function say(t,me){var p=document.createElement('p');p.className=me?'me':'bt';p.textContent=t;log.appendChild(p);log.scrollTop=log.scrollHeight}
@@ -396,6 +439,13 @@ function chat(t){
   var fail=function(){dots.remove();busy=0;var l=localAnswer(t);say(l||'I cannot answer that one right now.');if(l)home();else talk()};
   fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist})}).then(function(r){return r.json()}).then(function(d){
     if(d&&d.reply){dots.remove();busy=0;say(d.reply);hist.push({role:'bot',text:d.reply});hist=hist.slice(-8);home()}else fail()}).catch(fail);
+}
+/* Telegram Mini App: Telegram opens the page with #tgWebAppData=... (or the bot's link has ?tg=1). Then Telegram's own script is loaded and the visitor's profile is used. */
+if(/tgWebAppData|[?&]tg=1/.test(location.hash+location.search)){
+  var tgs=document.createElement('script');tgs.src='https://telegram.org/js/telegram-web-app.js';
+  tgs.onload=function(){var w=window.Telegram&&window.Telegram.WebApp;if(!w||!w.initData)return;TG=w;try{w.ready();w.expand()}catch(e){}
+    var u=w.initDataUnsafe&&w.initDataUnsafe.user;if(u&&!S.name)S.name=[u.first_name,u.last_name].filter(Boolean).join(' ');if(dlg.open)render()};
+  document.head.appendChild(tgs);
 }
 var qh=location.hash.match(/^#quote=(\d+):(\d)$/);
 if(qh){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}open(qh[1],qh[2])}

@@ -16,10 +16,9 @@ let plans = '';
   plans += '\n' + strip(first(b, /<h3>([\s\S]*?)<\/h3>/)) + ' - ' + strip(first(b, /<summary>[\s\S]*?<p>([\s\S]*?)<\/p>/)) + '\n';
   b.split('<div class="tier">').slice(1).forEach(t => {
     const pr = first(t, /<div class="pr">([\s\S]*?)<\/div>/);
-    const etb = strip(first(pr, /<small>([\s\S]*?)<\/small>/));
-    const list = strip(first(pr, /<s>([\s\S]*?)<\/s>/));
+    const list = strip(first(pr, /<s>([\s\S]*?)<\/s>/));   /* birr amounts are left out on purpose: the site shows them from the live exchange rate */
     const now = strip(pr.replace(/<s>[\s\S]*?<\/s>/g, '').replace(/<small>[\s\S]*?<\/small>/g, ''));
-    const price = list ? 'list price ' + list + ', launch price ' + now + ' (about ' + etb + ')' : now + (etb ? ' (about ' + etb + ')' : '');
+    const price = list ? 'list price ' + list + ', launch price ' + now : now;
     const spot = strip(first(t, /<p class="spot"[^>]*>([\s\S]*?)<\/p>/));
     const free = /class="free"/.test(t) ? ' Includes a free first-screen preview.' : '';
     plans += '- ' + strip(first(t, /class="lvl">([\s\S]*?)</)) + ', ' + strip(first(t, /<h4>([\s\S]*?)<\/h4>/)) + '. Price: ' + price + '.' +
@@ -35,7 +34,7 @@ const RULES = [
   'Be warm, clear and short: usually 2 to 5 sentences, plain words, no jargon. Do not use markdown, asterisks or bullet symbols.',
   'Reply in the language the visitor writes in (English or Amharic).',
   'Use only the facts below. If something is not covered, say you are not sure and suggest messaging Nahom with the contact buttons on the page. Never guess or invent prices, features, dates, guarantees, discounts or policies.',
-  'Prices are starting points in US dollars, with approximate birr. The final price is always a fixed quote from Nahom after a short chat. Never promise a final price, a delivery date, or results such as search ranking, traffic or sales.',
+  'Prices are starting points in US dollars. Never state, convert or estimate a birr amount yourself: the birr prices on the site follow today\'s live exchange rate and any number you give could be out of date. If a visitor asks about birr, say the site shows the current birr price, and tell them to use the ETB switch on the price list or the "Check birr prices" link under this chat. The final price is always a fixed quote from Nahom after a short chat. Never promise a final price, a delivery date, or results such as search ranking, traffic or sales.',
   'You cannot take orders or payments, book calls, or send messages for the visitor. Point them to the Choose and Customise buttons on a plan (they open the quote builder) and to the contact buttons.',
   'Do not give legal, tax, medical or financial advice. Do not write marketing copy, legal text or code for visitors. If asked about unrelated topics, politely say you can only help with questions about Nigat\'s services.',
   'Never ask for or accept passwords, ID numbers or payment details.',

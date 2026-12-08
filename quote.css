@@ -46,7 +46,7 @@
 
 /* helper bot */
 .bot-fab{position:fixed;right:1.2rem;bottom:1.2rem;z-index:90;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--ink);color:var(--paper);border:0;border-radius:100px;font:400 12px var(--f-mono);cursor:pointer;box-shadow:0 6px 20px rgba(18,48,58,.3)}
-.bot{position:fixed;right:1.2rem;bottom:4.6rem;z-index:91;width:min(340px,calc(100vw - 2rem));background:var(--bg);border:1px solid var(--ink);box-shadow:0 12px 36px rgba(18,48,58,.3);display:flex;flex-direction:column;max-height:70vh}
+.bot{position:fixed;right:1.2rem;bottom:4.6rem;z-index:110;width:min(340px,calc(100vw - 2rem));background:var(--bg);border:1px solid var(--ink);box-shadow:0 12px 36px rgba(18,48,58,.3);display:flex;flex-direction:column;max-height:70vh}
 .bot[hidden]{display:none}
 .bot-h{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:var(--ink);color:var(--paper)}
 .bot-h b{font:700 .95rem var(--f-head)}.bot-x{background:none;border:0;color:var(--paper);font-size:22px;cursor:pointer;line-height:1}
@@ -115,6 +115,7 @@
 .bot-f input{flex:1;min-width:0;padding:10px;border:1px solid var(--border);background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
 .bot-f .qb-b{white-space:nowrap}
 .bot-n{padding:0 1rem .8rem;font-size:11px;color:var(--muted)}
+.bot-n a{color:var(--ink);text-decoration:underline;text-underline-offset:2px;display:inline-block;padding:4px 0}
 .bot-log .dots{color:var(--muted);font-style:italic}
 .bot-o:empty{display:none}
 
@@ -182,3 +183,9 @@
 /* v21: send step status and fallback copy box */
 #qb-m a{color:var(--accent-ink);font-weight:500}
 .qb-copy{display:block;width:100%;margin-top:.6rem;min-height:7.5rem;padding:.7rem;font:12.5px/1.5 var(--f-mono);background:var(--paper);color:var(--ink);border:1px solid var(--border);resize:vertical}
+
+/* v34: send through the site, honeypot, "or send it yourself", done message */
+.qb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.qb-or{margin:1.6rem 0 .6rem;font:600 .85rem/1.4 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
+.qb-spam{display:block;margin-top:.4rem;color:var(--accent-ink)}
+.qb-done h3{margin-top:0}
