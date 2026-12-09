@@ -60,7 +60,7 @@ function p2(n){return ('0'+n).slice(-2)}
 function kd(br){return /Landing/.test(br)?'landing':/Business/.test(br)?'business':/Telegram/.test(br)?'telegram':/Store/.test(br)?'store':'custom'}
 var FROMS=[];
 function scan(root){root.querySelectorAll('.branch').forEach(function(b){
-  var br=$('summary h3',b).textContent;var fe=$('.from',b);
+  var br=$('summary h3',b).textContent;var fe=$('.from',b),fm=fe&&fe.textContent.match(/\$([\d,]+)/);if(fm)FROMS.push([fe,+fm[1].replace(/,/g,'')]);
   b.querySelectorAll('.tier').forEach(function(el){
     var full=$('.pr',el).textContent,pr=$('.pr',el).cloneNode(true);pr.querySelectorAll('s,small').forEach(function(x){x.remove()});
     var tx=pr.textContent,m=tx.match(/\$([\d,]+)/);
@@ -71,9 +71,6 @@ function scan(root){root.querySelectorAll('.branch').forEach(function(b){
     d.innerHTML='<button type="button" class="qb-b main" data-go="'+o.i+':2">Choose</button>'+(o.usd?'<button type="button" class="qb-b" data-go="'+o.i+':1">Customise</button>':'');
     el.appendChild(d);
   });
-  /* the group's "from" price is the cheapest launch price among its levels, so it can never go stale when prices change */
-  var lo=T.filter(function(t){return t.br===br&&t.now>0}).map(function(t){return t.now});
-  if(fe&&lo.length)FROMS.push([fe,Math.min.apply(null,lo)]);
 })}
 scan(document);
 /* the full price list lives on pricing.html. On any other page, load the levels from there the first time the builder or helper needs them */
@@ -350,7 +347,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-go]'
 /* helper bot */
 var fab=document.createElement('button');fab.className='bot-fab';fab.type='button';fab.setAttribute('aria-label','Open the Nigat helper');fab.innerHTML='<img src="work/assets/nigat-mark.svg" alt="" width="26" height="25"><span>Need help?</span>';
 var bot=document.createElement('div');bot.className='bot';bot.hidden=true;bot.setAttribute('role','dialog');bot.setAttribute('aria-label','Nigat helper');
-bot.innerHTML='<div class="bot-h"><b>Nigat helper</b><span class="bot-btns"><button type="button" class="bot-big" aria-label="Make the chat bigger" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9 7M2 14l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="bot-min" aria-label="Minimise the chat"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" class="bot-x" aria-label="Close the chat">×</button></span></div><div class="bot-log" aria-live="polite"></div><div class="bot-o"></div><form class="bot-f"><input id="bot-q" type="text" maxlength="400" placeholder="Ask me anything" autocomplete="off" aria-label="Your question"><button type="submit" class="qb-b main">Send</button></form><p class="bot-n">Prices are in US dollars. <a href="pricing.html#pricing">Check birr prices (live rate)</a><br>Automated assistant. Please do not share passwords, ID numbers or payment details.</p>';
+bot.innerHTML='<div class="bot-h"><b>Nigat helper</b><span class="bot-btns"><button type="button" class="bot-big" aria-label="Make the chat bigger" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9 7M2 14l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="bot-min" aria-label="Minimise the chat"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" class="bot-x" aria-label="Close the chat">×</button></span></div><div class="bot-log" aria-live="polite"></div><div class="bot-o"></div><form class="bot-f"><input id="bot-q" type="text" maxlength="400" placeholder="Ask me anything" autocomplete="off" aria-label="Your question"><button type="submit" class="qb-b main">Send</button></form><p class="bot-n">Automated assistant. Please do not share passwords, ID numbers or payment details.</p>';
 document.body.appendChild(fab);document.body.appendChild(bot);
 var log=$('.bot-log',bot),ops=$('.bot-o',bot),started=0,pick={};
 function say(t,me){var p=document.createElement('p');p.className=me?'me':'bt';p.textContent=t;log.appendChild(p);log.scrollTop=log.scrollHeight}

@@ -30,12 +30,18 @@ async function ask(model, key, contents) {
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({ systemInstruction: { parts: [{ text: KB.system }] }, contents, generationConfig: { temperature: 0.3, maxOutputTokens: 800 } })
     });
-    if (!r.ok) return { ok: false, status: r.status };
+    if (!r.ok) {
+      /* Why Google said no (wrong key, unknown model, quota...). Shown only in Vercel's runtime logs, never to visitors. The key is never logged. */
+      const why = await r.text().then(t => t.slice(0, 300)).catch(() => '');
+      console.error('chat: Gemini', model, 'HTTP', r.status, why);
+      return { ok: false, status: r.status };
+    }
     const j = await r.json().catch(() => null);
     const parts = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
     const text = parts ? parts.map(p => p.text || '').join('').trim() : '';
+    if (!text) console.error('chat: Gemini', model, 'sent no text, finishReason:', j && j.candidates && j.candidates[0] && j.candidates[0].finishReason, 'blockReason:', j && j.promptFeedback && j.promptFeedback.blockReason);
     return text ? { ok: true, text } : { ok: false, status: 200 };
-  } catch (e) { return { ok: false, status: 0 }; } finally { clearTimeout(timer); }
+  } catch (e) { console.error('chat: Gemini', model, 'request failed:', e && e.name); return { ok: false, status: 0 }; } finally { clearTimeout(timer); }
 }
 
 module.exports = async (req, res) => {
