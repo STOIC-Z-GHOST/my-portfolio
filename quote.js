@@ -60,7 +60,7 @@ function p2(n){return ('0'+n).slice(-2)}
 function kd(br){return /Landing/.test(br)?'landing':/Business/.test(br)?'business':/Telegram/.test(br)?'telegram':/Store/.test(br)?'store':'custom'}
 var FROMS=[];
 function scan(root){root.querySelectorAll('.branch').forEach(function(b){
-  var br=$('summary h3',b).textContent;var fe=$('.from',b),fm=fe&&fe.textContent.match(/\$([\d,]+)/);if(fm)FROMS.push([fe,+fm[1].replace(/,/g,'')]);
+  var br=$('summary h3',b).textContent;var fe=$('.from',b);
   b.querySelectorAll('.tier').forEach(function(el){
     var full=$('.pr',el).textContent,pr=$('.pr',el).cloneNode(true);pr.querySelectorAll('s,small').forEach(function(x){x.remove()});
     var tx=pr.textContent,m=tx.match(/\$([\d,]+)/);
@@ -71,6 +71,9 @@ function scan(root){root.querySelectorAll('.branch').forEach(function(b){
     d.innerHTML='<button type="button" class="qb-b main" data-go="'+o.i+':2">Choose</button>'+(o.usd?'<button type="button" class="qb-b" data-go="'+o.i+':1">Customise</button>':'');
     el.appendChild(d);
   });
+  /* the group's "from" price is the cheapest launch price among its levels, so it can never go stale when prices change */
+  var lo=T.filter(function(t){return t.br===br&&t.now>0}).map(function(t){return t.now});
+  if(fe&&lo.length)FROMS.push([fe,Math.min.apply(null,lo)]);
 })}
 scan(document);
 /* the full price list lives on pricing.html. On any other page, load the levels from there the first time the builder or helper needs them */

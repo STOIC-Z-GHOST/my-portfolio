@@ -39,7 +39,7 @@ At this point "Send now" already reaches you in Telegram.
 Pick a random `TELEGRAM_WEBHOOK_SECRET`, redeploy, then run (replace the two parts in angle brackets):
 
 ```
-curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://nigat.us.ci/api/telegram&secret_token=<TELEGRAM_WEBHOOK_SECRET/TWS>"
+curl "https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://nigat.us.ci/api/telegram&secret_token=<TELEGRAM_WEBHOOK_SECRET>"
 ```
 
 Then give the bot a menu button that opens the quote builder inside Telegram:
