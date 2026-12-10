@@ -45,7 +45,7 @@
 .rc-f{margin-top:1rem;font-size:11px;color:var(--muted)}
 
 /* helper bot */
-.bot-fab{position:fixed;right:1.2rem;bottom:1.2rem;z-index:90;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--ink);color:var(--paper);border:0;border-radius:100px;font:400 12px var(--f-mono);cursor:pointer;box-shadow:0 6px 20px rgba(18,48,58,.3)}
+.bot-fab{position:fixed;right:1.2rem;bottom:1.2rem;z-index:90;display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--ink);color:var(--paper);border:0;border-radius:0;font:400 12px var(--f-mono);cursor:pointer;box-shadow:0 6px 20px rgba(18,48,58,.3)}
 .bot{position:fixed;right:1.2rem;bottom:4.6rem;z-index:101;width:min(340px,calc(100vw - 2rem));background:var(--bg);border:1px solid var(--ink);box-shadow:0 12px 36px rgba(18,48,58,.3);display:flex;flex-direction:column;max-height:70vh}
 .bot[hidden]{display:none}
 .bot-h{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:var(--ink);color:var(--paper)}
@@ -188,3 +188,23 @@
 .qb-or{margin:1.6rem 0 .6rem;font:600 .85rem/1.4 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
 .qb-spam{display:block;margin-top:.4rem;color:var(--accent-ink)}
 .qb-done h3{margin-top:0}
+
+/* plan advisor card inside the helper chat */
+.bot-log .bot-card{align-self:stretch;border:1.5px solid var(--ink);background:var(--paper);padding:.8rem;display:flex;flex-direction:column;gap:.35rem;font-size:12.5px}
+.bot-card small{letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-size:10.5px}
+.bot-card strong{font-size:15px}
+.bot-card .bc-p{font-weight:700;font-size:16px}
+.bot-card .bc-p s{font-weight:400;color:var(--muted);font-size:12px}
+.bot-card em{font-style:normal;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:.3rem}
+.bot-card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.2rem}
+.bot-card li{display:flex;justify-content:space-between;gap:.6rem}
+.bot-card .bc-t{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:.4rem;margin-top:.2rem}
+.bot-log .bot-card p{margin:0;padding:0;max-width:none;color:var(--muted);font-size:11.5px;line-height:1.45}
+
+/* helper chat: the floating button gives way to the chat (open or minimised), nothing in the panel gets squeezed, choices wrap instead of scrolling sideways */
+body:has(.bot:not([hidden])) .bot-fab{display:none}
+@media(min-width:801px){.bot{bottom:1.2rem}}
+.bot>*{flex:0 0 auto}
+.bot>.bot-log{flex:1 1 0;min-height:0}
+.bot-o{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:9.5rem}
+.bot-o button{flex:0 1 auto;white-space:normal;text-align:left}
