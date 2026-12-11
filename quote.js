@@ -60,7 +60,7 @@ function p2(n){return ('0'+n).slice(-2)}
 function kd(br){return /Landing/.test(br)?'landing':/Business/.test(br)?'business':/Telegram/.test(br)?'telegram':/Store/.test(br)?'store':'custom'}
 var FROMS=[];
 function scan(root){root.querySelectorAll('.branch').forEach(function(b){
-  var br=$('summary h3',b).textContent;var fe=$('.from',b),fm=fe&&fe.textContent.match(/\$([\d,]+)/);if(fm)FROMS.push([fe,+fm[1].replace(/,/g,'')]);
+  var br=$('summary h3',b).textContent;var fe=$('.from',b);
   b.querySelectorAll('.tier').forEach(function(el){
     var full=$('.pr',el).textContent,pr=$('.pr',el).cloneNode(true);pr.querySelectorAll('s,small').forEach(function(x){x.remove()});
     var tx=pr.textContent,m=tx.match(/\$([\d,]+)/);
@@ -71,6 +71,9 @@ function scan(root){root.querySelectorAll('.branch').forEach(function(b){
     d.innerHTML='<button type="button" class="qb-b main" data-go="'+o.i+':2">Choose</button>'+(o.usd?'<button type="button" class="qb-b" data-go="'+o.i+':1">Customise</button>':'');
     el.appendChild(d);
   });
+  /* the group's "from" price is the cheapest launch price among its levels, so it can never go stale when prices change */
+  var lo=T.filter(function(t){return t.br===br&&t.now>0}).map(function(t){return t.now});
+  if(fe&&lo.length)FROMS.push([fe,Math.min.apply(null,lo)]);
 })}
 scan(document);
 /* the full price list lives on pricing.html. On any other page, load the levels from there the first time the builder or helper needs them */
@@ -126,8 +129,9 @@ function applyFx(){
   document.querySelectorAll('.rc-top [data-cur="ETB"]').forEach(function(b){b.hidden=!haveRate()});
   if(haveRate())document.querySelectorAll('[data-etb]').forEach(function(e){e.textContent=etbR(+e.dataset.etb)});
   var f=$('#fx');if(f)f.textContent=FX.live?'Birr amounts use '+fxText():haveRate()?'':'Birr amounts are '+fxText()+' Prices are shown in US dollars.';
-  var AT={allratestoday:['https://allratestoday.com/',' Rates via AllRatesToday.'],'er-api':['https://www.exchangerate-api.com',' Rates by Exchange Rate API.'],'exchange.et':['https://exchange.et',' Rates via exchange.et.']}[FX.via];   /* sources that ask for a credit link */
+  var AT={allratestoday:['https://allratestoday.com/',' Rates via AllRatesToday.'],'er-api':['https://www.exchangerate-api.com',' Rates by Exchange Rate API.']}[FX.via];   /* sources that ask for a credit link */
   if(f&&FX.live&&!FX.stale&&AT){var al=document.createElement('a');al.href=AT[0];al.target='_blank';al.rel='noopener noreferrer';al.textContent=AT[1];f.appendChild(al)}
+  if(f&&FX.live&&FX.via==='exchange.et'){var ex=document.createElement('a');ex.href='https://exchange.et';ex.target='_blank';ex.rel='noopener noreferrer';ex.textContent='exchange.et';f.appendChild(document.createTextNode(' Source: '));f.appendChild(ex);f.appendChild(document.createTextNode('. Birr prices are rounded.'))}
   if(dlg&&dlg.open)paint();
 }
 function inc(a,t){return (' '+((CFG.inc[t.k]||{})[t.l]||'')+' ').indexOf(' '+a.id+' ')>-1}
@@ -345,15 +349,27 @@ dlg.addEventListener('input',function(e){var i=e.target.id;
 document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){var p=b.dataset.go.split(':');open(p[0],p[1])}});
 
 /* helper bot */
-var fab=document.createElement('button');fab.className='bot-fab';fab.type='button';fab.setAttribute('aria-label','Open the Nigat helper');fab.innerHTML='<img src="work/assets/nigat-mark.svg" alt="" width="26" height="25"><span>Need help?</span>';
+var fab=document.createElement('button');fab.className='bot-fab';fab.type='button';fab.setAttribute('aria-label','Open the Nigat helper');
+/* resting: just the logo. On hover or keyboard focus it grows into the orange "NEED HELP?" shape (see quote.css). The logo is drawn inline so it can turn one dark colour on the orange. */
+fab.innerHTML='<span class="fab-in"><svg class="fab-logo" viewBox="0 0 66 64" width="36" height="35" aria-hidden="true" focusable="false"><path class="fl-sun" d="M14 46a14 14 0 0 1 28 0z"/><g class="fl-rays" fill="none" stroke-width="3.6" stroke-linecap="round"><line x1="44.5" y1="36.5" x2="50.5" y2="33"/><line x1="37.5" y1="29.5" x2="41" y2="23.5"/><line x1="28" y1="27" x2="28" y2="20"/><line x1="18.5" y1="29.5" x2="15" y2="23.5"/><line x1="11.5" y1="36.5" x2="5.5" y2="33"/></g><rect class="fl-ink" x="4" y="50" width="56" height="4" rx="2"/><path class="fl-ink" d="M42 21C46 12 51 13 53 19C55 13 60 12 63 20C59 18 56 19 53 23C50 19 46 18 42 21Z"/></svg><span class="fab-lbl">Need help?</span></span>';
 var bot=document.createElement('div');bot.className='bot';bot.hidden=true;bot.setAttribute('role','dialog');bot.setAttribute('aria-label','Nigat helper');
-bot.innerHTML='<div class="bot-h"><b>Nigat helper</b><span class="bot-btns"><button type="button" class="bot-big" aria-label="Make the chat bigger" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9 7M2 14l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="bot-min" aria-label="Minimise the chat"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" class="bot-x" aria-label="Close the chat">×</button></span></div><div class="bot-log" aria-live="polite"></div><div class="bot-o"></div><form class="bot-f"><input id="bot-q" type="text" maxlength="400" placeholder="Ask me anything" autocomplete="off" aria-label="Your question"><button type="submit" class="qb-b main">Send</button></form><p class="bot-n">Automated assistant. Please do not share passwords, ID numbers or payment details.</p>';
+bot.innerHTML='<div class="bot-h"><b>Nigat helper</b><span class="bot-btns"><button type="button" class="bot-big" aria-label="Make the chat bigger" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9 7M2 14l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="bot-min" aria-label="Minimise the chat, keep the conversation" title="Minimise (keeps the conversation)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" class="bot-x" aria-label="Close the chat and clear it" title="Close and clear the chat">×</button></span></div><div class="bot-log" aria-live="polite"></div><div class="bot-o"></div><form class="bot-f"><input id="bot-q" type="text" maxlength="400" placeholder="Ask me anything" autocomplete="off" aria-label="Your question"><button type="submit" class="qb-b main">Send</button></form><p class="bot-n">Automated assistant. Please do not share passwords, ID numbers or payment details.</p>';
 document.body.appendChild(fab);document.body.appendChild(bot);
 var log=$('.bot-log',bot),ops=$('.bot-o',bot),started=0,pick={};
 var adv={on:0,known:{},msgs:[],asked:0,busy:0,last:null};   /* smart plan advisor state, see advStart below */
 function say(t,me){var p=document.createElement('p');p.className=me?'me':'bt';p.textContent=t;log.appendChild(p);log.scrollTop=log.scrollHeight}
-function ask(list){ops.innerHTML='';list.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[0];b.onclick=function(){say(o[0],1);o[1]()};ops.appendChild(b)})}
-function home(){if(adv.on&&adv.last){ask([['Carry on choosing my plan',advResume],['Start over',function(){advStart()}],['Talk to Nahom',talk]]);return}ask([['Find my plan',function(){advStart()}],['How does pricing work?',function(){say('Every plan has a starting price, and the prices shown already include the launch discount. Customise lets you add pages, languages and payments and watch the total change. The final price is a fixed quote after a short chat.');home()}],['How long does it take?',function(){say(CFG.time);home()}],['How do I pay?',function(){say(CFG.pay);home()}],['Talk to Nahom',talk]])}
+function ask(list){ops.innerHTML='';ops.classList.remove('qopen');list.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[0];b.onclick=function(){say(o[0],1);o[1]()};ops.appendChild(b)})}
+/* the quick questions fold into one bar so they take one line of room; the advisor's answer choices use ask() and stay visible */
+function askQ(list){
+  ops.innerHTML='';ops.classList.remove('qopen');
+  var h=document.createElement('button');h.type='button';h.className='bot-qh';h.setAttribute('aria-expanded','false');
+  h.innerHTML='<span>Quick questions</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var l=document.createElement('div');l.className='bot-ql';l.hidden=true;
+  list.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[0];b.onclick=function(){say(o[0],1);o[1]()};l.appendChild(b)});
+  h.onclick=function(){var op=l.hidden;l.hidden=!op;h.setAttribute('aria-expanded',op?'true':'false');ops.classList.toggle('qopen',op);log.scrollTop=log.scrollHeight};
+  ops.appendChild(h);ops.appendChild(l);
+}
+function home(){if(adv.on&&adv.last){ask([['Carry on choosing my plan',advResume],['Start over',function(){advStart()}],['Talk to Nahom',talk]]);return}askQ([['Find my plan',function(){advStart()}],['How does pricing work?',function(){say('Every plan has a starting price, and the prices shown already include the launch discount. Customise lets you add pages, languages and payments and watch the total change. The final price is a fixed quote after a short chat.');home()}],['How long does it take?',function(){say(CFG.time);home()}],['How do I pay?',function(){say(CFG.pay);home()}],['Talk to Nahom',talk]])}
 function talk(){say('The quickest way is Telegram. Nahom replies himself.');var o=[];[['Telegram','tg',/t\.me/],['Messenger','ms',/m\.me/],['Email','em',/^mailto:/],['WhatsApp','wa',/wa\.me/]].forEach(function(c){var u=link(c[2]);if(u&&CFG.hide.indexOf(c[1])<0)o.push([c[0],function(){go(u);home()}])});o.push(['Back',home]);ask(o)}
 function kind(){needT(function(){say('What do you need?');var br=[],o=[];T.forEach(function(t){if(br.indexOf(t.br)<0)br.push(t.br)});br.forEach(function(b){o.push([b,function(){pick.b=b;budget()}])});ask(o)},function(){say('Opening the full price list for you.');setTimeout(function(){location.href='pricing.html'},700)})}
 function budget(){say('Roughly what budget do you have?');ask([['Under $600',600],['$600 to $1,500',1500],['$1,500 to $3,000',3000],['More than $3,000',1e9]].map(function(x){return[x[0],function(){rec2(x[1])}]}))}
@@ -425,21 +441,33 @@ fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){
   .catch(function(){return cbeDirect().then(function(a){useRate(a.r,'bank',a.d+'T12:00:00Z','',0)})})   /* the server could not answer: ask the bank from this browser */
   .catch(function(){return tryMarket()})
   .then(applyFx,applyFx);
-fab.onclick=function(){if(!bot.hidden&&bot.classList.contains('min')){setMin(0);return}bot.hidden=!bot.hidden;if(!bot.hidden)setMin(0);if(!bot.hidden&&!started){started=1;say('Hi, I am the Nigat helper. Ask me anything about plans, prices or how it works, or pick an option below. I am automated, so for anything important Nahom answers himself.');home()}};
-function setMin(v){bot.classList.toggle('min',!!v);var m=$('.bot-min',bot);m.setAttribute('aria-label',v?'Open the chat':'Minimise the chat');if(!v)log.scrollTop=log.scrollHeight}
-$('.bot-x',bot).onclick=function(){bot.hidden=true};
-$('.bot-min',bot).onclick=function(){setMin(!bot.classList.contains('min'))};
-$('.bot-h b',bot).onclick=function(){if(bot.classList.contains('min'))setMin(0)};
-$('.bot-big',bot).onclick=function(){var b=bot.classList.toggle('big');this.setAttribute('aria-pressed',b);this.setAttribute('aria-label',b?'Make the chat smaller':'Make the chat bigger');setMin(0);log.scrollTop=log.scrollHeight};
+var gen=0;   /* goes up when the chat is cleared, so a reply that arrives late is dropped */
+function openChat(){bot.hidden=false;if(!started){started=1;say('Hi, I am the Nigat helper. Ask me anything about plans, prices or how it works, or pick an option below. I am automated, so for anything important Nahom answers himself.');home()}log.scrollTop=log.scrollHeight}
+function hideChat(){bot.hidden=true;try{fitKb()}catch(e){}fab.focus()}
+function clearChat(){gen++;log.innerHTML='';ops.innerHTML='';ops.classList.remove('qopen');hist=[];busy=0;lastAt=0;pick={};started=0;adv={on:0,known:{},msgs:[],asked:0,busy:0,last:null};bot.classList.remove('big');var bg=$('.bot-big',bot);bg.setAttribute('aria-pressed','false');bg.setAttribute('aria-label','Make the chat bigger');$('#bot-q').value=''}
+fab.onclick=openChat;
+$('.bot-min',bot).onclick=hideChat;   /* back to just the logo, the conversation stays */
+$('.bot-x',bot).onclick=function(){clearChat();hideChat()};   /* back to just the logo, the conversation is cleared */
+/* keep the chat above the on-screen keyboard (iPhone, Telegram Mini App): follow the visual viewport so the text box is never half hidden */
+var vv=window.visualViewport;
+function fitKb(){
+  var kb=vv&&window.innerWidth<=800?Math.round(window.innerHeight-vv.height-vv.offsetTop):0;   /* phones only */
+  if(bot.hidden||kb<80){bot.style.removeProperty('--kb');bot.style.removeProperty('--vvh');bot.classList.remove('kb');return}
+  bot.style.setProperty('--kb',kb+'px');bot.style.setProperty('--vvh',Math.round(vv.height)+'px');bot.classList.add('kb');log.scrollTop=log.scrollHeight;
+}
+if(vv){vv.addEventListener('resize',fitKb);vv.addEventListener('scroll',fitKb)}
+$('#bot-q').addEventListener('focus',function(){setTimeout(fitKb,250);setTimeout(fitKb,700)});
+$('#bot-q').addEventListener('blur',function(){setTimeout(fitKb,250)});
+$('.bot-big',bot).onclick=function(){var b=bot.classList.toggle('big');this.setAttribute('aria-pressed',b);this.setAttribute('aria-label',b?'Make the chat smaller':'Make the chat bigger');log.scrollTop=log.scrollHeight};
 var hist=[],busy=0,lastAt=0;
 function localAnswer(t){t=t.toLowerCase();if(/long|week|month|when|how soon/.test(t))return CFG.time;if(/pay|deposit|birr|bank|telebirr|chapa|invoice/.test(t))return CFG.pay;if(/price|cost|how much|discount|offer|cheap/.test(t))return 'Every plan shows its starting price, and the prices shown already include the launch discount. Customise lets you add things and watch the total change. The final price is a fixed quote after a short chat.';return ''}
 function chat(t,q){
-  var n=Date.now();if(busy||n-lastAt<1200)return;lastAt=n;
+  var n=Date.now();if(busy||n-lastAt<1200)return;lastAt=n;var g=gen;
   if(!q)say(t,1);ops.innerHTML='';hist.push({role:'user',text:t});hist=hist.slice(-8);busy=1;
   var dots=document.createElement('p');dots.className='bt dots';dots.textContent='Thinking…';log.appendChild(dots);log.scrollTop=log.scrollHeight;
-  var fail=function(){dots.remove();busy=0;var l=localAnswer(t);say(l||'I cannot answer that one right now.');if(l)home();else talk()};
+  var fail=function(){if(g!==gen)return;dots.remove();busy=0;var l=localAnswer(t);say(l||'I cannot answer that one right now.');if(l)home();else talk()};
   fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:hist})}).then(function(r){return r.json()}).then(function(d){
-    if(d&&d.reply){dots.remove();busy=0;say(d.reply);hist.push({role:'bot',text:d.reply});hist=hist.slice(-8);home()}else fail()}).catch(fail);
+    if(g!==gen)return;if(d&&d.reply){dots.remove();busy=0;say(d.reply);hist.push({role:'bot',text:d.reply});hist=hist.slice(-8);home()}else fail()}).catch(fail);
 }
 /* Smart plan advisor: Gemini picks each next question from what the visitor has already said (api/advise.js) and never asks for something it was told.
    It does not set prices: the total below comes from your price list. If it is unavailable, the fixed quick questions (kind, budget) take over. */
@@ -457,14 +485,14 @@ function advStart(first){
   ask([['A website for my business',function(){advTurn('I want a website for my business')}],['An online store',function(){advTurn('I want an online store')}],['A Telegram bot',function(){advTurn('I want a Telegram bot')}],['Something else',function(){say('Type it in the box below and I will take it from there.');ops.innerHTML=''}]]);
 }
 function advTurn(text){
-  if(adv.busy)return;adv.busy=1;ops.innerHTML='';
+  if(adv.busy)return;adv.busy=1;ops.innerHTML='';var g=gen;
   adv.msgs.push({role:'user',text:text});adv.msgs=adv.msgs.slice(-12);
   var dots=document.createElement('p');dots.className='bt dots';dots.textContent='Thinking…';log.appendChild(dots);log.scrollTop=log.scrollHeight;
   var done=0,ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},12000);
   var fb=function(){clearTimeout(tm);dots.remove();adv.busy=0;adv.on=0;adv.last=null;say('My smart questions are resting, so here are the quick ones instead.');kind()};
-  var bad=function(){if(done)return;done=1;fb()};
+  var bad=function(){if(done||g!==gen)return;done=1;fb()};
   fetch('/api/advise',{method:'POST',headers:{'content-type':'application/json'},signal:ctl?ctl.signal:undefined,body:JSON.stringify({messages:adv.msgs,known:adv.known,asked:adv.asked})}).then(function(r){return r.json()}).then(function(d){
-    if(done)return;if(!d||!d.ok)return bad();
+    if(done||g!==gen)return;if(!d||!d.ok)return bad();
     done=1;clearTimeout(tm);dots.remove();adv.busy=0;adv.known=d.known||adv.known;
     if(d.off){adv.msgs.pop();chat(text,1);return}
     if(d.plan!=null){needT(function(){try{advShow(d)}catch(e){fb()}},fb);return}
@@ -482,7 +510,7 @@ function advShow(d){
   el.innerHTML='<small>'+esc(t.br)+', Level '+t.l+'</small><strong>'+esc(t.n)+'</strong><span class="bc-p">'+(t.fromw?'from ':'')+esc(mm(t.now,t.plus))+(t.off?' <s>'+esc(mm(t.usd,t.plus))+'</s>':'')+'</span>'+(rows?'<em>Suggested add-ons</em><ul>'+rows+'</ul>':'')+'<div class="bc-t"><span>Estimated total</span><b>'+esc(mm(c.tot,t.plus))+'</b></div><p>'+(t.off?'Launch discount included. ':'')+'The final price is always your fixed quote.'+(d.custom?' This is bigger than our standard plans, so Nahom will quote it after a short chat.':'')+'</p>';
   log.appendChild(el);log.scrollTop=log.scrollHeight;adv.on=0;adv.last=null;
   var kv=[],kn=d.known||{};['business','goal','location','size','languages','payments','budget','timeline','notes'].forEach(function(k){if(kn[k])kv.push(k+': '+kn[k])});
-  var note=kv.length?('From the helper chat. '+kv.join('; ')).slice(0,400):'';
+  var note=kv.length?('From the helper chat. '+kv.join('; ')).slice(0,300):'';
   ask([['Customise with these',function(){bot.hidden=true;open(t.i,1,pre,note)}],['Send me this estimate',function(){bot.hidden=true;open(t.i,2,pre,note)}],['Talk to Nahom',talk],['Start over',function(){advStart()}]]);
   setTimeout(function(){log.scrollTop=log.scrollHeight},60);   /* the buttons take room, so scroll to the bottom again */
 }
@@ -496,7 +524,7 @@ if(/tgWebAppData|[?&]tg=1/.test(location.hash+location.search)){
 var qh=location.hash.match(/^#quote=(\d+):(\d)(?::([a-z0-9+,]+))?$/);
 if(qh){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}var pq=null;if(qh[3]){pq={};qh[3].split(/[+,]/).forEach(function(k){pq[k]=1})}open(qh[1],qh[2],pq)}
 var qq=!qh&&location.search.match(/[?&]q=(\d+):(\d)(?::([a-z0-9+,]+))?/);   /* the Telegram bot's Customise button: ?q=plan:step:addon+addon&n=note */
-if(qq){var pq2=null,nn=location.search.match(/[?&]n=([^&]*)/),nt='';if(qq[3]){pq2={};qq[3].split(/[+,]/).forEach(function(k){pq2[k]=1})}try{nt=nn?decodeURIComponent(nn[1].replace(/\+/g,' ')).slice(0,400):''}catch(e){}open(qq[1],qq[2],pq2,nt)}
+if(qq){var pq2=null,nn=location.search.match(/[?&]n=([^&]*)/),nt='';if(qq[3]){pq2={};qq[3].split(/[+,]/).forEach(function(k){pq2[k]=1})}try{nt=nn?decodeURIComponent(nn[1].replace(/\+/g,' ')).slice(0,300):''}catch(e){}try{history.replaceState(null,'',location.pathname+(/[?&]tg=1/.test(location.search)?'?tg=1':''))}catch(e){}open(qq[1],qq[2],pq2,nt)}
 $('.bot-f',bot).addEventListener('submit',function(e){e.preventDefault();var i=$('#bot-q');var t=i.value.trim();if(!t)return;i.value='';
   if(adv.on&&!adv.busy&&!busy){say(t,1);advTurn(t);return}
   if(!adv.busy&&!busy&&wantsBuild(t)){say(t,1);advStart(t);return}

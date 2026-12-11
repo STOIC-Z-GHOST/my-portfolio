@@ -331,3 +331,11 @@ footer{padding-bottom:5.5rem}
 @media(max-width:600px){.phone-strip{gap:.6rem}.phone-strip img{border-radius:14px}.phone-strip img:nth-child(2){margin-top:1.2rem}}
 
 .carousel-inner{align-items:flex-start;transition:transform .35s ease,height .3s ease}
+
+/* Ahadu case study: four phone screens in a row */
+.feature-row.phone-set{grid-template-columns:1fr;gap:1.6rem}
+.feature-row.phone-set .feature-text{order:0}
+.phone-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+.phone-row figure{margin:0}
+.phone-row img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--border);box-shadow:0 8px 30px rgba(18,48,58,.14)}
+@media(max-width:800px){.phone-row{grid-template-columns:repeat(2,1fr);gap:.9rem}}

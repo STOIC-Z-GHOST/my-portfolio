@@ -21,7 +21,7 @@ If nothing is set up, or Telegram and email both fail, the page says so and show
 | `BREVO_API_KEY` | Brevo API key (not the SMTP key) | Email |
 | `MAIL_FROM` | `contact@nigat.us.ci` (a sender you verified in Brevo) | Email |
 | `MAIL_FROM_NAME` | `Nigat` (optional) | Email |
-| `ADMIN_EMAIL` | Where you want a copy of each request (optional) | Email copy to you |
+| `ADMIN_EMAIL` | Where you want a copy of each request. Optional when Telegram is set up, required if you use email without Telegram | Email copy to you |
 
 Each part is optional. Telegram alone works, email alone works, or both.
 

@@ -10,12 +10,11 @@ const CBE = 'https://combanketh.et/cbeapi/daily-exchange-rates';
 const PAGE = 'https://combanketh.et/exchange-rates';
 let cache = null;
 
-/* Order of preference for the birr rate:
-     1. the Commercial Bank of Ethiopia rate, when it can be read
-     2. the newest daily market rate, when it is dated today or yesterday
-     3. SECOND FALLBACK: an estimate for today from the last 7 daily market rates. It drops odd readings and
-        fits a straight line through the rest (a plain average when there are under 4 days). It is kept within
-        1.5% of the average so one bad day can never swing the price.
+/* Order of preference for the birr rate (the full list is in ORDER further down): exchange.et, the Commercial Bank of Ethiopia board,
+   the free global feeds, Open Exchange Rates and Fixer, then Frankfurter.
+   SECOND FALLBACK: an estimate for today from the last 7 daily market rates. It drops odd readings and
+   fits a straight line through the rest (a plain average when there are under 4 days). It is kept within
+   1.5% of the average so one bad day can never swing the price.
    If none of these can be read, no rate is returned and the site shows dollars only. There is no fixed number. */
 const WINDOW = 7;
 function estimate(pts, todayStr){

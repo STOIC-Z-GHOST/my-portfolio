@@ -10,7 +10,7 @@ const REPLY_TEXT = 'Thanks for contacting us! We will be in touch soon with your
 const SPAM_TEXT = 'If this message landed in your spam folder, please mark it as "Not spam" so our next messages reach you.';
 
 function sameSite(origin, host) {
-  try { const o = new URL(origin); return o.host === host || o.hostname === 'localhost' || o.hostname === '127.0.0.1' || /(^|\.)nigat\.us\.ci$/.test(o.hostname) || /\.vercel\.app$/.test(o.hostname); } catch (e) { return false; }
+  try { const o = new URL(origin); return o.host === host || o.hostname === 'localhost' || o.hostname === '127.0.0.1' || /(^|\.)nigat\.us\.ci$/.test(o.hostname); } catch (e) { return false; }
 }
 const send = (res, code, obj) => res.status(code).send(JSON.stringify(obj));
 
