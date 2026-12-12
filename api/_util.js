@@ -21,6 +21,7 @@ function limited(key, max, ms) {
 async function tg(method, body) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return { ok: false, error: 'not set' };
+  if ((method === 'sendMessage' || method === 'editMessageText') && body && body.link_preview_options === undefined && body.disable_web_page_preview === undefined) body = Object.assign({ link_preview_options: { is_disabled: true } }, body);   /* never show link preview cards in the bot's messages */
   try {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
     const r = await fetch('https://api.telegram.org/bot' + token + '/' + method, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });

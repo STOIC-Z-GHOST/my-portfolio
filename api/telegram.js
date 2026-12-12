@@ -13,7 +13,7 @@ const KB = require('./_kb');
 const GREETING = 'Hi! I am the Nigat bot. Ask me anything about plans, prices or how it works, tap Find my plan and I will ask a few quick questions, or tap Get a price to build an estimate. For anything important, Nahom answers himself.';
 const GREETING_PLAIN = 'Hi! I am the Nigat bot. Tap the button to build a price estimate, or just write your question here and Nahom will reply.';
 const THANKS = 'Thanks for contacting us! We will be in touch soon with your price and all the details.';
-const send = (res, code, obj) => res.status(code).send(JSON.stringify(obj || { ok: true }));
+const send = (res, code, obj) => res.status(code || 200).send(JSON.stringify(obj || { ok: true }));
 
 const STARTERS = ['I want a website for my business', 'I want an online store', 'I want a Telegram bot'];
 const STARTER_LABELS = ['A website for my business', 'An online store', 'A Telegram bot'];
@@ -181,7 +181,7 @@ async function onCallback(cq) {
   if (d.startsWith('adv:o:')) { const t = label(d); if (!t) return; await settle(t); return turn(chat, user, t, st); }
 }
 
-module.exports = async (req, res) => {
+async function handle(req, res) {
   res.setHeader('Content-Type', 'application/json');
   if (req.method !== 'POST') return send(res, 405, { ok: false });
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
@@ -227,4 +227,12 @@ module.exports = async (req, res) => {
   }
   await customer(from, m.from, text, m);
   return send(res);
+}
+
+module.exports = async (req, res) => {
+  try { await handle(req, res); }
+  catch (e) {
+    console.error('telegram handler failed:', e && e.stack || e);
+    if (!res.headersSent) { try { res.status(200).send('{"ok":true}'); } catch (e2) {} }   /* answer 200 so Telegram does not resend the same update */
+  }
 };

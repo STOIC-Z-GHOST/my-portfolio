@@ -66,9 +66,10 @@ section{padding:7rem 4rem}
 .projects{background:var(--bg2)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-top:3rem}
 .card{position:relative;display:flex;flex-direction:column;background:var(--bg2);overflow:hidden;transition:background .3s,box-shadow .25s}
-.card:hover{background:var(--bg3)}
+.card-links a{-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.card:hover{background:var(--bg3)}}
 .card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;z-index:2;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .4s}
-.card:hover::before{transform:scaleX(1)}
+@media(hover:hover){.card:hover::before{transform:scaleX(1)}}
 .card-img{aspect-ratio:2/1;overflow:hidden;border-bottom:1px solid var(--border);background:#000}
 .card-img img{width:100%;height:100%;object-fit:cover;object-position:top}
 .card-body{padding:1.8rem 2rem 2rem;display:flex;flex-direction:column;flex:1}
@@ -78,7 +79,7 @@ section{padding:7rem 4rem}
 .card p{color:var(--muted2);font-size:14px;margin-bottom:1.4rem}
 .card-links{display:flex;gap:1.6rem;flex-wrap:wrap;margin-top:auto}
 .card-links a{font-size:12px;letter-spacing:.06em;text-decoration:none;transition:letter-spacing .2s}
-.card-links a:hover{letter-spacing:.1em}
+@media(hover:hover){.card-links a:hover{letter-spacing:.1em}}
 .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
 .about-text p{color:var(--muted2);margin-bottom:1.2rem;max-width:34em}
 .about-text strong{color:var(--text);font-weight:400}
@@ -345,3 +346,6 @@ footer{padding-bottom:5.5rem}
 .pair-row figure{margin:0}
 .pair-row img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--border);box-shadow:0 8px 30px rgba(18,48,58,.14)}
 @media(max-width:800px){.pair-row{grid-template-columns:1fr}}
+
+/* the typing cursor follows the text colour, so it cannot turn white on the light fields inside Telegram's dark theme */
+input,textarea,select{caret-color:var(--ink)}
