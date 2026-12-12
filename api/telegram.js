@@ -7,8 +7,10 @@
    for a while and also inside a hidden link in its own message, so a tap on one of its buttons still works after the function restarts. */
 const { esc, clean, limited, tg, SITE } = require('./_util');
 const adv = require('./_advisor');
+const llm = require('./_llm');
+const KB = require('./_kb');
 
-const GREETING = 'Hi! I am the Nigat bot. Tap Get a price to build an estimate, tap Find my plan and I will ask a few quick questions, or just write here and Nahom will reply.';
+const GREETING = 'Hi! I am the Nigat bot. Ask me anything about plans, prices or how it works, tap Find my plan and I will ask a few quick questions, or tap Get a price to build an estimate. For anything important, Nahom answers himself.';
 const GREETING_PLAIN = 'Hi! I am the Nigat bot. Tap the button to build a price estimate, or just write your question here and Nahom will reply.';
 const THANKS = 'Thanks for contacting us! We will be in touch soon with your price and all the details.';
 const send = (res, code, obj) => res.status(code).send(JSON.stringify(obj || { ok: true }));
@@ -18,7 +20,18 @@ const STARTER_LABELS = ['A website for my business', 'An online store', 'A Teleg
 const sessions = new Map();   /* chat id -> { known, asked, msgs, first, t } */
 const seen = [];              /* update ids already handled, because Telegram resends an update when we answer too slowly */
 const usd = n => '$' + Math.round(n).toLocaleString('en-US');
-const keyOn = () => !!process.env.GEMINI_API_KEY;
+const keyOn = () => llm.order().length > 0;   /* some AI provider is set up (Groq and/or Gemini) */
+/* the bot's own limits, separate from the website's: TELEGRAM_AI_DAILY_CAP AI replies a day in total (default 400) and TELEGRAM_AI_PER_HOUR per person (default 30) */
+const aiDay = { d: '', n: 0 };
+function aiAllowed(chat) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (aiDay.d !== today) { aiDay.d = today; aiDay.n = 0; }
+  if (aiDay.n >= (+process.env.TELEGRAM_AI_DAILY_CAP || 400)) return false;
+  return !limited('ai:' + chat, +process.env.TELEGRAM_AI_PER_HOUR || 30, 60 * 60e3);
+}
+const talk = new Map();   /* chat id -> recent questions and answers, for follow-up questions */
+const TG_NOTE = '\nYou are replying inside Telegram. Use plain text with no markdown, keep it under 700 characters, and for a price for something specific suggest the Find my plan button.';
+const tidy = t => String(t || '').replace(/\*\*|__|`+/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '\u2022 ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1500);
 const who = u => [u.first_name, u.last_name].filter(Boolean).join(' ') + (u.username ? ' @' + u.username : '');
 
 /* what the advisor has learned travels inside a hidden link at the end of its message, so it survives a restart */
@@ -55,9 +68,10 @@ async function getRate() {
 const etb = (u, rate) => { const e = u * rate, st = e >= 50000 ? 500 : 100; return (Math.round(e / st) * st).toLocaleString('en-US') + ' ETB'; };
 
 /* hand a customer's message to you, as before */
-async function pass(from, user, text, m) {
+async function pass(from, user, text, m, botReply) {
   const admin = String(process.env.TELEGRAM_ADMIN_CHAT_ID || '');
-  await tg('sendMessage', { chat_id: admin, parse_mode: 'HTML', text: '<b>Message</b>  #u' + from + '\n' + esc(who(user)) + (text ? '\n\n' + esc(text) : '') });
+  if (from === admin) return;   /* you testing the bot: nothing to pass on to yourself */
+  await tg('sendMessage', { chat_id: admin, parse_mode: 'HTML', text: '<b>Message</b>  #u' + from + '\n' + esc(who(user)) + (text ? '\n\n' + esc(text) : '') + (botReply ? '\n\n<i>Bot replied:</i> ' + esc(botReply.slice(0, 500)) : '') });
   if (!text && m) await tg('copyMessage', { chat_id: admin, from_chat_id: from, message_id: m.message_id });
 }
 
@@ -69,23 +83,24 @@ async function startAdvisor(chat) {
 
 /* one advisor turn: the customer said `text` */
 async function turn(chat, user, text, st) {
-  if (limited('adv:' + chat, 40, 10 * 60e3)) { await tg('sendMessage', { chat_id: chat, text: 'That is a lot of messages. Please wait a few minutes, or write what you need here and Nahom will reply.' }); return; }
+  if (!aiAllowed(chat)) { await tg('sendMessage', { chat_id: chat, text: 'I have reached my limit for now. Write what you need here and Nahom will reply.' }); await pass(chat, user, text); return; }
   text = clean(text, 400);
   if (!st.first) st.first = text;
   st.msgs.push({ role: 'user', text }); st.msgs = st.msgs.slice(-12);
   tg('sendChatAction', { chat_id: chat, action: 'typing' });
-  const r = await adv.run({ key: process.env.GEMINI_API_KEY, messages: st.msgs, known: st.known, asked: st.asked, ms: 6000 });
+  const r = await adv.run({ complete: llm.makeComplete('advise'), messages: st.msgs, known: st.known, asked: st.asked, ms: 6000 });
   if (!r.ok) {   /* the smart questions are resting: Nahom answers as usual */
     sessions.delete(chat);
     await tg('sendMessage', { chat_id: chat, text: 'My smart questions are resting right now. Write what you need here and Nahom will reply.' });
     await pass(chat, user, st.first && st.first !== text ? st.first + ' / ' + text : text);
     return;
   }
-  st.known = r.known || st.known;
-  if (r.off) {   /* a general question: Nahom answers it, then we carry on */
+  aiDay.n++; st.known = r.known || st.known;
+  if (r.off) {   /* a general question in the middle of choosing a plan: answer it, then offer to carry on */
     st.msgs.pop(); keep(chat, st);
-    await pass(chat, user, text);
-    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: 'Good question. Nahom will answer it here. Shall we carry on choosing your plan?' + stateLink(st),
+    const done = await answer(chat, user, text, null, false);
+    if (!done) await pass(chat, user, text);
+    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: (done ? 'Shall we carry on choosing your plan?' : 'Good question. Nahom will answer it here. Shall we carry on choosing your plan?') + stateLink(st),
       reply_markup: { inline_keyboard: [[{ text: 'Carry on choosing my plan', callback_data: 'adv:cont' }], [{ text: 'Talk to Nahom', callback_data: 'adv:talk' }]] } });
     return;
   }
@@ -116,12 +131,39 @@ async function recommend(chat, user, r, st) {
       '\nSuggested: ' + esc(p.br + ' L' + p.l + ' ' + p.n) + (pr.items.length ? ' + ' + esc(pr.items.map(a => a.n).join(', ')) : '') + '\nEstimate: ' + usd(pr.total) });
 }
 
+/* a general question: the bot answers it with AI (Groq first), and you still see it, with the bot's answer, so you can follow up */
+async function answer(chat, user, text, m, buttons) {
+  if (!keyOn() || !aiAllowed(chat)) return false;
+  const h = talk.get(chat) && Date.now() - talk.get(chat).t < 30 * 60e3 ? talk.get(chat) : { turns: [], t: 0 };
+  h.turns.push({ role: 'user', text: text.slice(0, 400) }); h.turns = h.turns.slice(-8);
+  const contents = [];
+  h.turns.forEach(t => { const role = t.role === 'bot' ? 'model' : 'user'; if (contents.length && contents[contents.length - 1].role === role) contents[contents.length - 1].parts[0].text += ' ' + t.text; else contents.push({ role, parts: [{ text: t.text }] }); });
+  while (contents.length && contents[0].role !== 'user') contents.shift();
+  tg('sendChatAction', { chat_id: chat, action: 'typing' });
+  const r = await llm.complete('chat', KB.system + TG_NOTE, contents, 6000), reply = r.ok ? tidy(r.text) : '';
+  if (!reply) { h.turns.pop(); return false; }
+  aiDay.n++; h.turns.push({ role: 'bot', text: reply.slice(0, 400) }); h.t = Date.now(); talk.set(chat, h); if (talk.size > 500) talk.delete(talk.keys().next().value);
+  await tg('sendMessage', Object.assign({ chat_id: chat, text: reply }, buttons === false ? {} : { reply_markup: { inline_keyboard: [[{ text: 'Find my plan', callback_data: 'adv:go' }], [{ text: 'Talk to Nahom', callback_data: 'adv:talk' }]] } }));
+  await pass(chat, user, text, m, reply);
+  return true;
+}
+
+/* what a customer typed (or you, in /test): the plan advisor, an AI answer, or straight to you */
+async function customer(from, user, text, m) {
+  if (keyOn() && text && !/^\//.test(text)) {
+    if (mine(from) || adv.wantsBuild(text)) { await turn(from, user, text, mine(from) || { known: {}, asked: 0, msgs: [], first: '' }); return; }
+    if (await answer(from, user, text, m)) return;
+  }
+  await pass(from, user, text, m);
+  if (from !== String(process.env.TELEGRAM_ADMIN_CHAT_ID || '') && !limited('ack:' + from, 1, 60 * 60e3)) await tg('sendMessage', { chat_id: from, text: THANKS });
+}
+
 async function onCallback(cq) {
   const msg = cq.message, d = String(cq.data || '');
   if (!msg || !msg.chat || msg.chat.type !== 'private' || !/^adv:/.test(d)) return;
   const chat = String(msg.chat.id), user = cq.from || {};
   tg('answerCallbackQuery', { callback_query_id: cq.id });
-  if (chat === String(process.env.TELEGRAM_ADMIN_CHAT_ID || '') || !keyOn()) return;
+  if (!keyOn()) return;
   const label = id => { for (const row of (msg.reply_markup && msg.reply_markup.inline_keyboard) || []) for (const b of row) if (b.callback_data === id) return b.text; return ''; };
   const settle = choice => tg('editMessageText', { chat_id: chat, message_id: msg.message_id, parse_mode: 'HTML', text: esc(String(msg.text || '').replace(/\u200b/g, '').trim()) + '\n\n<i>' + esc(choice) + '</i>', reply_markup: { inline_keyboard: [] } });
   const st = mine(chat) || readState(msg) || { known: {}, asked: 0, msgs: [], first: '' };
@@ -153,6 +195,15 @@ module.exports = async (req, res) => {
 
   /* you, replying to a customer */
   if (from === admin) {
+    /* /test: try the bot as a customer from your own account (the bot treats your account as the owner's inbox otherwise) */
+    const tm = /^\/test(?:@\w+)?(?:\s+([\s\S]+))?$/i.exec(text);
+    if (tm) {
+      if (!keyOn()) await tg('sendMessage', { chat_id: admin, text: 'Test mode needs an AI key. Set GROQ_API_KEY (or GEMINI_API_KEY) in Vercel and redeploy.' });
+      else if (!tm[1]) { await tg('sendMessage', { chat_id: admin, text: 'Test mode: you are playing a customer. Tap a button, describe what you would like to build, or ask a question.' }); await startAdvisor(admin); }
+      else await customer(admin, m.from, clean(tm[1], 3000), m);
+      return send(res);
+    }
+    if (mine(admin) && text && !m.reply_to_message && !/^\//.test(text)) { await turn(admin, m.from, text, mine(admin)); return send(res); }
     const quoted = m.reply_to_message ? String(m.reply_to_message.text || m.reply_to_message.caption || '') : '';
     const id = (quoted.match(/#u(\d{5,15})/) || [])[1];
     if (id && (m.text || m.caption)) {
@@ -160,8 +211,8 @@ module.exports = async (req, res) => {
       await tg('sendMessage', { chat_id: admin, text: r.ok ? 'Sent.' : 'Could not send. The person may have blocked the bot, or never started it.', reply_to_message_id: m.message_id });
     } else if (id) {
       await tg('copyMessage', { chat_id: id, from_chat_id: admin, message_id: m.message_id });
-    } else if (/^\/(start|help)/.test(text)) {
-      await tg('sendMessage', { chat_id: admin, text: 'Quote requests and customer messages arrive here. To answer one, reply to that message (the one with the #u number) and I will pass your answer on.' });
+    } else if (/^\/(start|help)/.test(text) || (text && !limited('adminhint', 1, 60 * 60e3))) {   /* plain text from your own account used to get no reply at all, so say why (once an hour) */
+      await tg('sendMessage', { chat_id: admin, text: 'Quote requests and customer messages arrive here. To answer one, reply to that message (the one with the #u number) and I will pass your answer on.\n\nTo try the bot as a customer from this account, send /test.' });
     }
     return send(res);
   }
@@ -174,8 +225,6 @@ module.exports = async (req, res) => {
     await tg('sendMessage', { chat_id: from, text: keyOn() ? GREETING : GREETING_PLAIN, reply_markup: { inline_keyboard: rows } });
     return send(res);
   }
-  if (keyOn() && text && !/^\//.test(text) && (mine(from) || adv.wantsBuild(text))) { await turn(from, m.from, text, mine(from) || { known: {}, asked: 0, msgs: [], first: '' }); return send(res); }
-  await pass(from, m.from, text, m);
-  if (!limited('ack:' + from, 1, 60 * 60e3)) await tg('sendMessage', { chat_id: from, text: THANKS });
+  await customer(from, m.from, text, m);
   return send(res);
 };

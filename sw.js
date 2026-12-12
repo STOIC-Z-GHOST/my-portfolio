@@ -3,7 +3,7 @@
    Images, styles, scripts and fonts: the saved copy straight away, refreshed in the background.
    Never touched: /api/ (prices and exchange rates must be live), other websites' addresses, video and partial downloads.
    Bump CACHE_VERSION whenever these rules change, and every device clears its older copies the next time it loads the site. */
-const CACHE_VERSION = 'nigat-v8';
+const CACHE_VERSION = 'nigat-v10';
 const PAGES = CACHE_VERSION + '-pages';
 const STATIC = CACHE_VERSION + '-static';
 

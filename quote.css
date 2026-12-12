@@ -214,7 +214,7 @@ body:has(.bot:not([hidden])) .bot-fab{display:none}
 
 /* helper button: resting it is only the logo; on hover or keyboard focus it grows into the orange cut-corner "NEED HELP?" shape.
    Phones have no hover, so a tap opens the chat. The shadow sits on the button and the cut shape on the inner span, because a clip-path would cut a shadow off. */
-.bot-fab{position:fixed;right:1.2rem;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));z-index:90;margin:0;padding:6px;background:none;border:0;border-radius:0;cursor:pointer;color:var(--ink);filter:drop-shadow(0 3px 7px rgba(18,48,58,.32));-webkit-tap-highlight-color:transparent}
+.bot-fab{position:fixed;right:1.2rem;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));z-index:90;margin:0;padding:6px;background:none;border:0;border-radius:0;cursor:pointer;color:var(--ink);filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 3px 7px rgba(18,48,58,.32));-webkit-tap-highlight-color:transparent}   /* the thin light edge keeps the dark wave readable over dark photos */
 .bot-fab .fab-in{--fl-sun:#F0A63A;display:flex;align-items:center;padding:4px;background:transparent;transition:background-color .2s,padding .25s}
 .bot-fab .fab-logo{display:block;flex:none}
 .bot-fab .fl-sun{fill:var(--fl-sun);transition:fill .2s}
@@ -240,3 +240,19 @@ body:has(.bot:not([hidden])) .bot-fab{display:none}
 .bot-o .bot-ql button:first-child{border-top:0}
 .bot-o.qopen{max-height:16rem}
 @media(max-width:800px){.bot-o.qopen{max-height:12.5rem}}
+
+/* the orange shape needs no light edge */
+.bot-fab:focus-visible,.bot-fab:active{filter:drop-shadow(0 3px 7px rgba(18,48,58,.32))}
+@media(hover:hover) and (pointer:fine){.bot-fab:hover{filter:drop-shadow(0 3px 7px rgba(18,48,58,.32))}}
+
+/* room for the quick-questions list: the chat grows while it is open, and it never leaves the text box behind the keyboard */
+@media(max-width:800px){.bot:has(.bot-o.qopen):not(.big):not(.kb){height:min(88dvh,calc(var(--vvh,100dvh) - 8px))}}
+@media(min-width:801px){.bot:has(.bot-o.qopen):not(.big){height:min(640px,calc(100dvh - 3rem))}}
+.bot.kb .bot-ql{display:none}
+.bot.kb .bot-o.qopen{max-height:none}
+/* phones on their side: use the full height and keep the list inside it */
+@media(max-height:520px){
+  .bot:not(.big),.bot:has(.bot-o.qopen):not(.big):not(.kb){height:calc(var(--vvh,100dvh) - 12px);bottom:max(6px,var(--kb,0px))}
+  .bot-o.qopen{max-height:calc(100dvh - 15rem)}
+  .bot.kb .bot-o,.bot.kb .bot-n{display:none}   /* keyboard up on a phone held sideways: only the text box and the conversation fit */
+}

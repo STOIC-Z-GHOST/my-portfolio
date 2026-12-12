@@ -456,7 +456,8 @@ function fitKb(){
   bot.style.setProperty('--kb',kb+'px');bot.style.setProperty('--vvh',Math.round(vv.height)+'px');bot.classList.add('kb');log.scrollTop=log.scrollHeight;
 }
 if(vv){vv.addEventListener('resize',fitKb);vv.addEventListener('scroll',fitKb)}
-$('#bot-q').addEventListener('focus',function(){setTimeout(fitKb,250);setTimeout(fitKb,700)});
+function foldQ(){var l=$('.bot-ql',ops),h=$('.bot-qh',ops);if(l&&!l.hidden){l.hidden=true;h.setAttribute('aria-expanded','false');ops.classList.remove('qopen')}}
+$('#bot-q').addEventListener('focus',function(){foldQ();setTimeout(fitKb,250);setTimeout(fitKb,700)});
 $('#bot-q').addEventListener('blur',function(){setTimeout(fitKb,250)});
 $('.bot-big',bot).onclick=function(){var b=bot.classList.toggle('big');this.setAttribute('aria-pressed',b);this.setAttribute('aria-label',b?'Make the chat smaller':'Make the chat bigger');log.scrollTop=log.scrollHeight};
 var hist=[],busy=0,lastAt=0;

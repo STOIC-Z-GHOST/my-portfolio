@@ -95,7 +95,7 @@ const QWORD = /^\s*(how|what|why|when|where|who|do|does|can|could|is|are|will|sh
 const wantsBuild = t => !QWORD.test(t) && BUILD.test(t) && WANT.test(t);
 
 /* one advisor turn. Returns {ok:true, ...} (a question, a recommendation, or off:true) or {ok:false, reason}. ms = time budget */
-async function run({ key, messages, known, asked, ms }) {
+async function run({ key, messages, known, asked, ms, complete }) {   /* complete(system, contents, ms) is optional: a function that asks another provider */
   const contents = cleanMessages(messages);
   if (!contents) return { ok: false, reason: 'bad_request' };
   known = cleanKnown(known); asked = Math.max(0, Math.min(8, Math.floor(+asked) || 0));
@@ -106,12 +106,18 @@ async function run({ key, messages, known, asked, ms }) {
   let extra = '', result = null;
   try {
     for (let attempt = 0; attempt < 3 && !result; attempt++) {
-      let r = null;
-      for (const model of MODELS()) {
-        const left = deadline - Date.now();
-        if (left < 1500) break;
-        r = await gen(model, key, base + extra, contents, Math.min(left, 6500));
-        if (r.ok || ![0, 200, 404, 429, 500, 502, 503, 504].includes(r.status)) break;
+      const left = deadline - Date.now();
+      if (left < 1500) return { ok: false, reason: 'unavailable' };
+      let r;
+      if (complete) r = await complete(base + extra, contents, Math.min(left, 6500));
+      else {
+        r = null;
+        for (const model of MODELS()) {
+          const l2 = deadline - Date.now();
+          if (l2 < 1500) break;
+          r = await gen(model, key, base + extra, contents, Math.min(l2, 6500));
+          if (r.ok || ![0, 200, 404, 429, 500, 502, 503, 504].includes(r.status)) break;
+        }
       }
       if (!r || !r.ok) return { ok: false, reason: 'unavailable' };
       const s = shape(parse(r.text), known);
