@@ -1,9 +1,9 @@
-/* Nigat service worker.
+/* Muse service worker.
    Pages: the network first, so a visitor always gets the newest version, with the saved copy as the fallback.
    Images, styles, scripts and fonts: the saved copy straight away, refreshed in the background.
    Never touched: /api/ (prices and exchange rates must be live), other websites' addresses, video and partial downloads.
    Bump CACHE_VERSION whenever these rules change, and every device clears its older copies the next time it loads the site. */
-const CACHE_VERSION = 'nigat-v12';
+const CACHE_VERSION = 'nigat-v13';
 const PAGES = CACHE_VERSION + '-pages';
 const STATIC = CACHE_VERSION + '-static';
 

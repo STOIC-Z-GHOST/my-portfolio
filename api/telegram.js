@@ -10,8 +10,8 @@ const adv = require('./_advisor');
 const llm = require('./_llm');
 const KB = require('./_kb');
 
-const GREETING = 'Hi! I am the Nigat bot. Ask me anything about plans, prices or how it works, tap Find my plan and I will ask a few quick questions, or tap Get a price to build an estimate. For anything important, Nigat answers himself.';
-const GREETING_PLAIN = 'Hi! I am the Nigat bot. Tap the button to build a price estimate, or just write your question here and Nigat will reply.';
+const GREETING = 'Hi! I am the Muse bot. Ask me anything about plans, prices or how it works, tap Find my plan and I will ask a few quick questions, or tap Get a price to build an estimate. For anything important, Muse answers personally.';
+const GREETING_PLAIN = 'Hi! I am the Muse bot. Tap the button to build a price estimate, or just write your question here and Muse will reply.';
 const THANKS = 'Thanks for contacting us! We will be in touch soon with your price and all the details.';
 const send = (res, code, obj) => res.status(code || 200).send(JSON.stringify(obj || { ok: true }));
 
@@ -83,16 +83,16 @@ async function startAdvisor(chat) {
 
 /* one advisor turn: the customer said `text` */
 async function turn(chat, user, text, st) {
-  if (!aiAllowed(chat)) { await tg('sendMessage', { chat_id: chat, text: 'I have reached my limit for now. Write what you need here and Nigat will reply.' }); await pass(chat, user, text); return; }
+  if (!aiAllowed(chat)) { await tg('sendMessage', { chat_id: chat, text: 'I have reached my limit for now. Write what you need here and Muse will reply.' }); await pass(chat, user, text); return; }
   text = clean(text, 400);
   if (!st.first) st.first = text;
   st.msgs.push({ role: 'user', text }); st.msgs = st.msgs.slice(-12);
   const typing = tg('sendChatAction', { chat_id: chat, action: 'typing' });
   const r = await adv.run({ complete: llm.makeComplete('advise'), messages: st.msgs, known: st.known, asked: st.asked, ms: 6000 });
   await typing;
-  if (!r.ok) {   /* the smart questions are resting: Nigat answers as usual */
+  if (!r.ok) {   /* the smart questions are resting: Muse answers as usual */
     sessions.delete(chat);
-    await tg('sendMessage', { chat_id: chat, text: 'My smart questions are resting right now. Write what you need here and Nigat will reply.' });
+    await tg('sendMessage', { chat_id: chat, text: 'My smart questions are resting right now. Write what you need here and Muse will reply.' });
     await pass(chat, user, st.first && st.first !== text ? st.first + ' / ' + text : text);
     return;
   }
@@ -101,8 +101,8 @@ async function turn(chat, user, text, st) {
     st.msgs.pop(); keep(chat, st);
     const done = await answer(chat, user, text, null, false);
     if (!done) await pass(chat, user, text);
-    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: (done ? 'Shall we carry on choosing your plan?' : 'Good question. Nigat will answer it here. Shall we carry on choosing your plan?') + stateLink(st),
-      reply_markup: { inline_keyboard: [[{ text: 'Carry on choosing my plan', callback_data: 'adv:cont' }], [{ text: 'Talk to Nigat', callback_data: 'adv:talk' }]] } });
+    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: (done ? 'Shall we carry on choosing your plan?' : 'Good question. Muse will answer it here. Shall we carry on choosing your plan?') + stateLink(st),
+      reply_markup: { inline_keyboard: [[{ text: 'Carry on choosing my plan', callback_data: 'adv:cont' }], [{ text: 'Talk to Muse', callback_data: 'adv:talk' }]] } });
     return;
   }
   if (r.plan != null) return recommend(chat, user, r, st);
@@ -121,12 +121,12 @@ async function recommend(chat, user, r, st) {
   lines.push('<b>Closest fit</b>', esc(p.br) + ', Level ' + p.l + ': <b>' + esc(p.n) + '</b>', usd(p.now) + (p.usd > p.now ? ' (list ' + usd(p.usd) + ')' : ''));
   if (r.why) lines.push('', esc(r.why));
   if (pr.items.length || pr.monthly.length) { lines.push('', '<b>Suggested add-ons</b>'); pr.items.forEach(a => lines.push('• ' + esc(a.n) + ' +' + usd(a.cost))); pr.monthly.forEach(a => lines.push('• ' + esc(a.n) + ' ' + usd(a.cost) + ' a month')); }
-  lines.push('', 'Estimated total: <b>' + money(pr.total) + '</b>', (pr.off ? 'Launch discount included. ' : '') + 'The final price is always your fixed quote.' + (r.custom ? ' This is bigger than our standard plans, so Nigat will quote it after a short chat.' : ''));
+  lines.push('', 'Estimated total: <b>' + money(pr.total) + '</b>', (pr.off ? 'Launch discount included. ' : '') + 'The final price is always your fixed quote.' + (r.custom ? ' This is bigger than our standard plans, so Muse will quote it after a short chat.' : ''));
   const note = ('From the helper chat. ' + kv.join('; ')).slice(0, 300);
   const url = SITE() + '/pricing.html?tg=1&q=' + p.i + ':1' + (r.addons.length ? ':' + r.addons.join(',') : '') + (kv.length ? '&n=' + encodeURIComponent(note) : '');
   sessions.delete(chat);
   await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: lines.join('\n'),
-    reply_markup: { inline_keyboard: [[{ text: 'Customise with these', web_app: { url } }], [{ text: 'Talk to Nigat', callback_data: 'adv:talk' }], [{ text: 'Start over', callback_data: 'adv:go' }]] } });
+    reply_markup: { inline_keyboard: [[{ text: 'Customise with these', web_app: { url } }], [{ text: 'Talk to Muse', callback_data: 'adv:talk' }], [{ text: 'Start over', callback_data: 'adv:go' }]] } });
   await tg('sendMessage', { chat_id: String(process.env.TELEGRAM_ADMIN_CHAT_ID || ''), parse_mode: 'HTML',
     text: '<b>Plan advisor</b>  #u' + chat + '\n' + esc(who(user)) + '\n\nThey said: ' + esc(st.first || '') + (kv.length ? '\nFacts: ' + esc(kv.join('; ')) : '') +
       '\nSuggested: ' + esc(p.br + ' L' + p.l + ' ' + p.n) + (pr.items.length ? ' + ' + esc(pr.items.map(a => a.n).join(', ')) : '') + '\nEstimate: ' + usd(pr.total) });
@@ -145,7 +145,7 @@ async function answer(chat, user, text, m, buttons) {
   await typing;
   if (!reply) { h.turns.pop(); return false; }
   aiDay.n++; h.turns.push({ role: 'bot', text: reply.slice(0, 400) }); h.t = Date.now(); talk.set(chat, h); if (talk.size > 500) talk.delete(talk.keys().next().value);
-  await tg('sendMessage', Object.assign({ chat_id: chat, text: reply }, buttons === false ? {} : { reply_markup: { inline_keyboard: [[{ text: 'Find my plan', callback_data: 'adv:go' }], [{ text: 'Talk to Nigat', callback_data: 'adv:talk' }]] } }));
+  await tg('sendMessage', Object.assign({ chat_id: chat, text: reply }, buttons === false ? {} : { reply_markup: { inline_keyboard: [[{ text: 'Find my plan', callback_data: 'adv:go' }], [{ text: 'Talk to Muse', callback_data: 'adv:talk' }]] } }));
   await pass(chat, user, text, m, reply);
   return true;
 }
@@ -177,7 +177,7 @@ async function onCallbackWork(cq, wait) {
   if (d === 'adv:else') { await tg('editMessageReplyMarkup', { chat_id: chat, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } }); keep(chat, { known: {}, asked: 0, msgs: [], first: '' }); await tg('sendMessage', { chat_id: chat, text: 'Go ahead and type it below.' }); return; }
   if (d === 'adv:talk') {
     sessions.delete(chat);
-    await tg('sendMessage', { chat_id: chat, text: 'Write your message here and Nigat will reply.' });
+    await tg('sendMessage', { chat_id: chat, text: 'Write your message here and Muse will reply.' });
     await tg('sendMessage', { chat_id: String(process.env.TELEGRAM_ADMIN_CHAT_ID || ''), parse_mode: 'HTML', text: '<b>Wants to talk</b>  #u' + chat + '\n' + esc(who(user)) });
     return;
   }
