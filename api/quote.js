@@ -19,8 +19,8 @@ function autoReplyEmail(first) {
   const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.6;color:#12303a;max-width:34rem">' +
     '<p>' + hi + '</p><p>' + REPLY_TEXT + '</p>' +
     '<p style="font-size:14px;color:#4a6670">' + SPAM_TEXT + '</p>' +
-    '<p>Nahom<br>Nigat · <a href="' + SITE() + '" style="color:#12303a">' + SITE().replace(/^https?:\/\//, '') + '</a></p></div>';
-  const text = (first ? 'Hi ' + first + ',' : 'Hi,') + '\n\n' + REPLY_TEXT + '\n\n' + SPAM_TEXT + '\n\nNahom\nNigat · ' + SITE() + '\n';
+    '<p>Nigat<br>Nigat · <a href="' + SITE() + '" style="color:#12303a">' + SITE().replace(/^https?:\/\//, '') + '</a></p></div>';
+  const text = (first ? 'Hi ' + first + ',' : 'Hi,') + '\n\n' + REPLY_TEXT + '\n\n' + SPAM_TEXT + '\n\nNigat\nNigat · ' + SITE() + '\n';
   return { html, text };
 }
 
@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
 
   if (!name) return send(res, 400, { ok: false, error: 'Please add your name.' });
   if ((email && !emailOk) || (telegram && !tgOk) || (phone && !phoneOk)) return send(res, 400, { ok: false, error: 'Please check your email, Telegram username or phone number.' });
-  if (!emailOk && !tgOk && !phoneOk && !tgUser) return send(res, 400, { ok: false, error: 'Please add an email, a Telegram username or a phone number so Nahom can reply.' });
+  if (!emailOk && !tgOk && !phoneOk && !tgUser) return send(res, 400, { ok: false, error: 'Please add an email, a Telegram username or a phone number so Nigat can reply.' });
 
   const adminChat = process.env.TELEGRAM_ADMIN_CHAT_ID, adminEmail = process.env.ADMIN_EMAIL;
   const canTelegram = !!(process.env.TELEGRAM_BOT_TOKEN && adminChat), canEmail = !!(process.env.BREVO_API_KEY && process.env.MAIL_FROM && adminEmail);

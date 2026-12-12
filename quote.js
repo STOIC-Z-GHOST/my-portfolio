@@ -164,7 +164,7 @@ function copyNow(t){var ok=false;try{var x=document.createElement('textarea');x.
   return ok}
 function summary(){
   var fxl=FX.live?'Rate used: '+fxText()+'\n':'';
-  var c=calc(),s='Hi Nahom, I built an estimate on your site.\nName: '+S.name.trim()+'\nPlan: '+c.t.br+', '+c.t.lv+' '+c.t.n+(c.t.usd?' (list price $'+c.t.usd+')':' (custom quote)')+'\n';
+  var c=calc(),s='Hi Nigat, I built an estimate on your site.\nName: '+S.name.trim()+'\nPlan: '+c.t.br+', '+c.t.lv+' '+c.t.n+(c.t.usd?' (list price $'+c.t.usd+')':' (custom quote)')+'\n';
   c.L.forEach(function(l){s+='+ '+l[0]+(l[1]!==null?': $'+l[1]:' (to be quoted)')+'\n'});
   if(c.dc)s+='Launch offer: -$'+Math.round(c.dc)+' ('+Math.round(c.t.off*100)+'% off)\n';
   if(c.r)s+='+ Faster delivery: $'+Math.round(c.r)+'\n';
@@ -223,16 +223,16 @@ function render(){
     h+='<div class="qb-nav"><span></span><button type="button" class="qb-b main" data-step="2" data-short="Next">Next: your details</button></div>';
   }else if(S.step===2){
     h='<h3>Your details</h3><label class="qb-l">Your name <i>(required)</i><input id="qb-n" autocomplete="name" value="'+esc(S.name)+'"></label>'+
-      '<div class="qb-ch"><button type="button" class="qb-card'+(S.mode==='est'?' on':'')+'" data-mode="est"><b>Just send my estimate</b><small>Nahom replies in chat</small></button><button type="button" class="qb-card'+(S.mode==='call'?' on':'')+'" data-mode="call"><b>Book a call</b><small>Pick a date and time</small></button></div>';
+      '<div class="qb-ch"><button type="button" class="qb-card'+(S.mode==='est'?' on':'')+'" data-mode="est"><b>Just send my estimate</b><small>Nigat replies in chat</small></button><button type="button" class="qb-card'+(S.mode==='call'?' on':'')+'" data-mode="call"><b>Book a call</b><small>Pick a date and time</small></button></div>';
     if(S.mode==='call')h+='<div class="qb-call"><label class="qb-l">Your time zone <i>(required)</i>'+tzHTML()+'</label><div class="cal" id="qb-cal">'+calHTML()+'</div><div class="qb-l">Time <i>(required, 24-hour clock)</i><div id="qb-tm">'+timeHTML()+'</div></div></div>';
     h+='<label class="qb-l">Anything else? <i>(optional)</i><textarea id="qb-note" rows="2" maxlength="300">'+esc(S.note)+'</textarea></label><p class="qb-note" id="qb-hint"></p>'+
       '<div class="qb-nav"><button type="button" class="qb-b" data-step="1">Back</button><button type="button" class="qb-b main" id="qb-go" data-step="3" data-short="Send">Send my estimate</button></div>';
   }else{
     var pl=[['tg','Telegram','Fastest reply. Paste your copied estimate into the chat.',/t\.me/],['ms','Messenger','Paste your copied estimate into a message.',/m\.me/],['em','Email','Opens your email app with the details ready to send.',/^mailto:/,'If you use this option, please check your spam folder for our reply and mark it as "Not spam".'],['wa','WhatsApp','Opens WhatsApp with the details already typed.',/wa\.me/]];
     if(S.sent){
-      h='<div class="qb-done"><h3>Sent</h3><p>Thanks for contacting us! We will be in touch soon with your price and all the details.</p>'+(S.sent.email?'<p class="qb-note">We emailed you a confirmation. If you do not see it, check your spam folder and mark it as "Not spam".</p>':'')+(TG?'<p class="qb-note">Nahom will reply to you here in Telegram.</p>':'')+'</div><div class="qb-nav"><button type="button" class="qb-b" data-step="1">Change my estimate</button><span></span></div>';
+      h='<div class="qb-done"><h3>Sent</h3><p>Thanks for contacting us! We will be in touch soon with your price and all the details.</p>'+(S.sent.email?'<p class="qb-note">We emailed you a confirmation. If you do not see it, check your spam folder and mark it as "Not spam".</p>':'')+(TG?'<p class="qb-note">Nigat will reply to you here in Telegram.</p>':'')+'</div><div class="qb-nav"><button type="button" class="qb-b" data-step="1">Change my estimate</button><span></span></div>';
     }else{
-      h='<h3>Send it to Nahom</h3><p class="qb-note">'+(TG?'Nahom will reply to you here in Telegram. An email is optional.':'Leave at least one way to reach you. Nahom replies there.')+'</p>'+
+      h='<h3>Send it to Nigat</h3><p class="qb-note">'+(TG?'Nigat will reply to you here in Telegram. An email is optional.':'Leave at least one way to reach you. Nigat replies there.')+'</p>'+
         '<label class="qb-l">Email <i>(optional)</i><input id="qb-em" type="email" autocomplete="email" maxlength="120" value="'+esc(S.email)+'"></label>'+
         (TG?'':'<label class="qb-l">Telegram username <i>(optional)</i><input id="qb-tgu" autocomplete="off" maxlength="33" placeholder="@username" value="'+esc(S.tg)+'"></label><label class="qb-l">Phone or WhatsApp <i>(optional)</i><input id="qb-ph" type="tel" autocomplete="tel" maxlength="30" value="'+esc(S.ph)+'"></label>')+
         '<p class="qb-note">If you add an email, we send a confirmation there. Please check your spam folder and mark it as "Not spam".</p>'+
@@ -254,13 +254,13 @@ function contactMissing(){
   if(TG)return '';                       /* inside Telegram the visitor is already known */
   if(t&&!/^@?[A-Za-z0-9_]{5,32}$/.test(t))return 'Check your Telegram username.';
   if(p&&!/^[+\d][\d\s()-]{6,19}$/.test(p))return 'Check your phone number.';
-  if(!e&&!t&&!p)return 'Add an email, a Telegram username or a phone number so Nahom can reply.';
+  if(!e&&!t&&!p)return 'Add an email, a Telegram username or a phone number so Nigat can reply.';
   return '';
 }
 function ok(){var b=$('#qb-go'),m=missing(),hn=$('#qb-hint');if(b){b.disabled=!!m.length;if(hn)hn.textContent=m.length?'Still needed: '+m.join(', ')+'.':''}
   var nb=$('#qb-now');if(nb){var cm=contactMissing();nb.disabled=!!cm||!!S.sending;var h3=$('#qb-hint3');if(h3)h3.textContent=cm}
   syncBar()}
-/* sends the estimate through the site: it reaches Nahom on Telegram (and by email), and the visitor gets an automatic reply by email */
+/* sends the estimate through the site: it reaches Nigat on Telegram (and by email), and the visitor gets an automatic reply by email */
 function sendNow(){
   var cm=contactMissing();if(cm||S.sending)return;
   var btn=$('#qb-now'),sm=$('#qb-m'),hp=$('#qb-hp');
@@ -369,8 +369,8 @@ function askQ(list){
   h.onclick=function(){var op=l.hidden;l.hidden=!op;h.setAttribute('aria-expanded',op?'true':'false');ops.classList.toggle('qopen',op);log.scrollTop=log.scrollHeight};
   ops.appendChild(h);ops.appendChild(l);
 }
-function home(){if(adv.on&&adv.last){ask([['Carry on choosing my plan',advResume],['Start over',function(){advStart()}],['Talk to Nahom',talk]]);return}askQ([['Find my plan',function(){advStart()}],['How does pricing work?',function(){say('Every plan has a starting price, and the prices shown already include the launch discount. Customise lets you add pages, languages and payments and watch the total change. The final price is a fixed quote after a short chat.');home()}],['How long does it take?',function(){say(CFG.time);home()}],['How do I pay?',function(){say(CFG.pay);home()}],['Talk to Nahom',talk]])}
-function talk(){say('The quickest way is Telegram. Nahom replies himself.');var o=[];[['Telegram','tg',/t\.me/],['Messenger','ms',/m\.me/],['Email','em',/^mailto:/],['WhatsApp','wa',/wa\.me/]].forEach(function(c){var u=link(c[2]);if(u&&CFG.hide.indexOf(c[1])<0)o.push([c[0],function(){go(u);home()}])});o.push(['Back',home]);ask(o)}
+function home(){if(adv.on&&adv.last){ask([['Carry on choosing my plan',advResume],['Start over',function(){advStart()}],['Talk to Nigat',talk]]);return}askQ([['Find my plan',function(){advStart()}],['How does pricing work?',function(){say('Every plan has a starting price, and the prices shown already include the launch discount. Customise lets you add pages, languages and payments and watch the total change. The final price is a fixed quote after a short chat.');home()}],['How long does it take?',function(){say(CFG.time);home()}],['How do I pay?',function(){say(CFG.pay);home()}],['Talk to Nigat',talk]])}
+function talk(){say('The quickest way is Telegram. Nigat replies himself.');var o=[];[['Telegram','tg',/t\.me/],['Messenger','ms',/m\.me/],['Email','em',/^mailto:/],['WhatsApp','wa',/wa\.me/]].forEach(function(c){var u=link(c[2]);if(u&&CFG.hide.indexOf(c[1])<0)o.push([c[0],function(){go(u);home()}])});o.push(['Back',home]);ask(o)}
 function kind(){needT(function(){say('What do you need?');var br=[],o=[];T.forEach(function(t){if(br.indexOf(t.br)<0)br.push(t.br)});br.forEach(function(b){o.push([b,function(){pick.b=b;budget()}])});ask(o)},function(){say('Opening the full price list for you.');setTimeout(function(){location.href='pricing.html'},700)})}
 function budget(){say('Roughly what budget do you have?');ask([['Under $600',600],['$600 to $1,500',1500],['$1,500 to $3,000',3000],['More than $3,000',1e9]].map(function(x){return[x[0],function(){rec2(x[1])}]}))}
 function rec2(max){
@@ -442,7 +442,7 @@ fetch(CFG.rateUrl).then(function(r){return r.json()}).then(function(d){
   .catch(function(){return tryMarket()})
   .then(applyFx,applyFx);
 var gen=0;   /* goes up when the chat is cleared, so a reply that arrives late is dropped */
-function openChat(){bot.hidden=false;if(!started){started=1;say('Hi, I am the Nigat helper. Ask me anything about plans, prices or how it works, or pick an option below. I am automated, so for anything important Nahom answers himself.');home()}log.scrollTop=log.scrollHeight}
+function openChat(){bot.hidden=false;if(!started){started=1;say('Hi, I am the Nigat helper. Ask me anything about plans, prices or how it works, or pick an option below. I am automated, so for anything important Nigat answers himself.');home()}log.scrollTop=log.scrollHeight}
 function hideChat(){bot.hidden=true;try{fitKb()}catch(e){}fab.focus()}
 function clearChat(){gen++;log.innerHTML='';ops.innerHTML='';ops.classList.remove('qopen');hist=[];busy=0;lastAt=0;pick={};started=0;adv={on:0,known:{},msgs:[],asked:0,busy:0,last:null};bot.classList.remove('big');var bg=$('.bot-big',bot);bg.setAttribute('aria-pressed','false');bg.setAttribute('aria-label','Make the chat bigger');$('#bot-q').value=''}
 fab.onclick=openChat;
@@ -508,11 +508,11 @@ function advShow(d){
   var rows=c.L.map(function(x){return '<li><span>'+esc(x[0])+'</span>'+(x[1]!=null?'<b>+'+esc(mm(x[1]))+'</b>':'')+'</li>'}).join('')+c.M.map(function(x){return '<li><span>'+esc(x[0])+'</span><b>'+esc(mm(x[1]))+' a month</b></li>'}).join('');
   if(d.say)say(d.say);if(d.why)say(d.why);
   var el=document.createElement('div');el.className='bot-card';
-  el.innerHTML='<small>'+esc(t.br)+', Level '+t.l+'</small><strong>'+esc(t.n)+'</strong><span class="bc-p">'+(t.fromw?'from ':'')+esc(mm(t.now,t.plus))+(t.off?' <s>'+esc(mm(t.usd,t.plus))+'</s>':'')+'</span>'+(rows?'<em>Suggested add-ons</em><ul>'+rows+'</ul>':'')+'<div class="bc-t"><span>Estimated total</span><b>'+esc(mm(c.tot,t.plus))+'</b></div><p>'+(t.off?'Launch discount included. ':'')+'The final price is always your fixed quote.'+(d.custom?' This is bigger than our standard plans, so Nahom will quote it after a short chat.':'')+'</p>';
+  el.innerHTML='<small>'+esc(t.br)+', Level '+t.l+'</small><strong>'+esc(t.n)+'</strong><span class="bc-p">'+(t.fromw?'from ':'')+esc(mm(t.now,t.plus))+(t.off?' <s>'+esc(mm(t.usd,t.plus))+'</s>':'')+'</span>'+(rows?'<em>Suggested add-ons</em><ul>'+rows+'</ul>':'')+'<div class="bc-t"><span>Estimated total</span><b>'+esc(mm(c.tot,t.plus))+'</b></div><p>'+(t.off?'Launch discount included. ':'')+'The final price is always your fixed quote.'+(d.custom?' This is bigger than our standard plans, so Nigat will quote it after a short chat.':'')+'</p>';
   log.appendChild(el);log.scrollTop=log.scrollHeight;adv.on=0;adv.last=null;
   var kv=[],kn=d.known||{};['business','goal','location','size','languages','payments','budget','timeline','notes'].forEach(function(k){if(kn[k])kv.push(k+': '+kn[k])});
   var note=kv.length?('From the helper chat. '+kv.join('; ')).slice(0,300):'';
-  ask([['Customise with these',function(){bot.hidden=true;open(t.i,1,pre,note)}],['Send me this estimate',function(){bot.hidden=true;open(t.i,2,pre,note)}],['Talk to Nahom',talk],['Start over',function(){advStart()}]]);
+  ask([['Customise with these',function(){bot.hidden=true;open(t.i,1,pre,note)}],['Send me this estimate',function(){bot.hidden=true;open(t.i,2,pre,note)}],['Talk to Nigat',talk],['Start over',function(){advStart()}]]);
   setTimeout(function(){log.scrollTop=log.scrollHeight},60);   /* the buttons take room, so scroll to the bottom again */
 }
 /* Telegram Mini App: Telegram opens the page with #tgWebAppData=... (or the bot's link has ?tg=1). Then Telegram's own script is loaded and the visitor's profile is used. */

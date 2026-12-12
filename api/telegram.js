@@ -10,8 +10,8 @@ const adv = require('./_advisor');
 const llm = require('./_llm');
 const KB = require('./_kb');
 
-const GREETING = 'Hi! I am the Nigat bot. Ask me anything about plans, prices or how it works, tap Find my plan and I will ask a few quick questions, or tap Get a price to build an estimate. For anything important, Nahom answers himself.';
-const GREETING_PLAIN = 'Hi! I am the Nigat bot. Tap the button to build a price estimate, or just write your question here and Nahom will reply.';
+const GREETING = 'Hi! I am the Nigat bot. Ask me anything about plans, prices or how it works, tap Find my plan and I will ask a few quick questions, or tap Get a price to build an estimate. For anything important, Nigat answers himself.';
+const GREETING_PLAIN = 'Hi! I am the Nigat bot. Tap the button to build a price estimate, or just write your question here and Nigat will reply.';
 const THANKS = 'Thanks for contacting us! We will be in touch soon with your price and all the details.';
 const send = (res, code, obj) => res.status(code || 200).send(JSON.stringify(obj || { ok: true }));
 
@@ -83,15 +83,16 @@ async function startAdvisor(chat) {
 
 /* one advisor turn: the customer said `text` */
 async function turn(chat, user, text, st) {
-  if (!aiAllowed(chat)) { await tg('sendMessage', { chat_id: chat, text: 'I have reached my limit for now. Write what you need here and Nahom will reply.' }); await pass(chat, user, text); return; }
+  if (!aiAllowed(chat)) { await tg('sendMessage', { chat_id: chat, text: 'I have reached my limit for now. Write what you need here and Nigat will reply.' }); await pass(chat, user, text); return; }
   text = clean(text, 400);
   if (!st.first) st.first = text;
   st.msgs.push({ role: 'user', text }); st.msgs = st.msgs.slice(-12);
-  tg('sendChatAction', { chat_id: chat, action: 'typing' });
+  const typing = tg('sendChatAction', { chat_id: chat, action: 'typing' });
   const r = await adv.run({ complete: llm.makeComplete('advise'), messages: st.msgs, known: st.known, asked: st.asked, ms: 6000 });
-  if (!r.ok) {   /* the smart questions are resting: Nahom answers as usual */
+  await typing;
+  if (!r.ok) {   /* the smart questions are resting: Nigat answers as usual */
     sessions.delete(chat);
-    await tg('sendMessage', { chat_id: chat, text: 'My smart questions are resting right now. Write what you need here and Nahom will reply.' });
+    await tg('sendMessage', { chat_id: chat, text: 'My smart questions are resting right now. Write what you need here and Nigat will reply.' });
     await pass(chat, user, st.first && st.first !== text ? st.first + ' / ' + text : text);
     return;
   }
@@ -100,8 +101,8 @@ async function turn(chat, user, text, st) {
     st.msgs.pop(); keep(chat, st);
     const done = await answer(chat, user, text, null, false);
     if (!done) await pass(chat, user, text);
-    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: (done ? 'Shall we carry on choosing your plan?' : 'Good question. Nahom will answer it here. Shall we carry on choosing your plan?') + stateLink(st),
-      reply_markup: { inline_keyboard: [[{ text: 'Carry on choosing my plan', callback_data: 'adv:cont' }], [{ text: 'Talk to Nahom', callback_data: 'adv:talk' }]] } });
+    await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: (done ? 'Shall we carry on choosing your plan?' : 'Good question. Nigat will answer it here. Shall we carry on choosing your plan?') + stateLink(st),
+      reply_markup: { inline_keyboard: [[{ text: 'Carry on choosing my plan', callback_data: 'adv:cont' }], [{ text: 'Talk to Nigat', callback_data: 'adv:talk' }]] } });
     return;
   }
   if (r.plan != null) return recommend(chat, user, r, st);
@@ -120,12 +121,12 @@ async function recommend(chat, user, r, st) {
   lines.push('<b>Closest fit</b>', esc(p.br) + ', Level ' + p.l + ': <b>' + esc(p.n) + '</b>', usd(p.now) + (p.usd > p.now ? ' (list ' + usd(p.usd) + ')' : ''));
   if (r.why) lines.push('', esc(r.why));
   if (pr.items.length || pr.monthly.length) { lines.push('', '<b>Suggested add-ons</b>'); pr.items.forEach(a => lines.push('• ' + esc(a.n) + ' +' + usd(a.cost))); pr.monthly.forEach(a => lines.push('• ' + esc(a.n) + ' ' + usd(a.cost) + ' a month')); }
-  lines.push('', 'Estimated total: <b>' + money(pr.total) + '</b>', (pr.off ? 'Launch discount included. ' : '') + 'The final price is always your fixed quote.' + (r.custom ? ' This is bigger than our standard plans, so Nahom will quote it after a short chat.' : ''));
+  lines.push('', 'Estimated total: <b>' + money(pr.total) + '</b>', (pr.off ? 'Launch discount included. ' : '') + 'The final price is always your fixed quote.' + (r.custom ? ' This is bigger than our standard plans, so Nigat will quote it after a short chat.' : ''));
   const note = ('From the helper chat. ' + kv.join('; ')).slice(0, 300);
   const url = SITE() + '/pricing.html?tg=1&q=' + p.i + ':1' + (r.addons.length ? ':' + r.addons.join(',') : '') + (kv.length ? '&n=' + encodeURIComponent(note) : '');
   sessions.delete(chat);
   await tg('sendMessage', { chat_id: chat, parse_mode: 'HTML', text: lines.join('\n'),
-    reply_markup: { inline_keyboard: [[{ text: 'Customise with these', web_app: { url } }], [{ text: 'Talk to Nahom', callback_data: 'adv:talk' }], [{ text: 'Start over', callback_data: 'adv:go' }]] } });
+    reply_markup: { inline_keyboard: [[{ text: 'Customise with these', web_app: { url } }], [{ text: 'Talk to Nigat', callback_data: 'adv:talk' }], [{ text: 'Start over', callback_data: 'adv:go' }]] } });
   await tg('sendMessage', { chat_id: String(process.env.TELEGRAM_ADMIN_CHAT_ID || ''), parse_mode: 'HTML',
     text: '<b>Plan advisor</b>  #u' + chat + '\n' + esc(who(user)) + '\n\nThey said: ' + esc(st.first || '') + (kv.length ? '\nFacts: ' + esc(kv.join('; ')) : '') +
       '\nSuggested: ' + esc(p.br + ' L' + p.l + ' ' + p.n) + (pr.items.length ? ' + ' + esc(pr.items.map(a => a.n).join(', ')) : '') + '\nEstimate: ' + usd(pr.total) });
@@ -139,11 +140,12 @@ async function answer(chat, user, text, m, buttons) {
   const contents = [];
   h.turns.forEach(t => { const role = t.role === 'bot' ? 'model' : 'user'; if (contents.length && contents[contents.length - 1].role === role) contents[contents.length - 1].parts[0].text += ' ' + t.text; else contents.push({ role, parts: [{ text: t.text }] }); });
   while (contents.length && contents[0].role !== 'user') contents.shift();
-  tg('sendChatAction', { chat_id: chat, action: 'typing' });
+  const typing = tg('sendChatAction', { chat_id: chat, action: 'typing' });
   const r = await llm.complete('chat', KB.system + TG_NOTE, contents, 6000), reply = r.ok ? tidy(r.text) : '';
+  await typing;
   if (!reply) { h.turns.pop(); return false; }
   aiDay.n++; h.turns.push({ role: 'bot', text: reply.slice(0, 400) }); h.t = Date.now(); talk.set(chat, h); if (talk.size > 500) talk.delete(talk.keys().next().value);
-  await tg('sendMessage', Object.assign({ chat_id: chat, text: reply }, buttons === false ? {} : { reply_markup: { inline_keyboard: [[{ text: 'Find my plan', callback_data: 'adv:go' }], [{ text: 'Talk to Nahom', callback_data: 'adv:talk' }]] } }));
+  await tg('sendMessage', Object.assign({ chat_id: chat, text: reply }, buttons === false ? {} : { reply_markup: { inline_keyboard: [[{ text: 'Find my plan', callback_data: 'adv:go' }], [{ text: 'Talk to Nigat', callback_data: 'adv:talk' }]] } }));
   await pass(chat, user, text, m, reply);
   return true;
 }
@@ -159,10 +161,14 @@ async function customer(from, user, text, m) {
 }
 
 async function onCallback(cq) {
+  const wait = [];
+  try { await onCallbackWork(cq, wait); } finally { await Promise.all(wait); }
+}
+async function onCallbackWork(cq, wait) {
   const msg = cq.message, d = String(cq.data || '');
   if (!msg || !msg.chat || msg.chat.type !== 'private' || !/^adv:/.test(d)) return;
   const chat = String(msg.chat.id), user = cq.from || {};
-  tg('answerCallbackQuery', { callback_query_id: cq.id });
+  wait.push(tg('answerCallbackQuery', { callback_query_id: cq.id }));   /* stops the button's spinner; runs alongside the work below */
   if (!keyOn()) return;
   const label = id => { for (const row of (msg.reply_markup && msg.reply_markup.inline_keyboard) || []) for (const b of row) if (b.callback_data === id) return b.text; return ''; };
   const settle = choice => tg('editMessageText', { chat_id: chat, message_id: msg.message_id, parse_mode: 'HTML', text: esc(String(msg.text || '').replace(/\u200b/g, '').trim()) + '\n\n<i>' + esc(choice) + '</i>', reply_markup: { inline_keyboard: [] } });
@@ -171,14 +177,14 @@ async function onCallback(cq) {
   if (d === 'adv:else') { await tg('editMessageReplyMarkup', { chat_id: chat, message_id: msg.message_id, reply_markup: { inline_keyboard: [] } }); keep(chat, { known: {}, asked: 0, msgs: [], first: '' }); await tg('sendMessage', { chat_id: chat, text: 'Go ahead and type it below.' }); return; }
   if (d === 'adv:talk') {
     sessions.delete(chat);
-    await tg('sendMessage', { chat_id: chat, text: 'Write your message here and Nahom will reply.' });
+    await tg('sendMessage', { chat_id: chat, text: 'Write your message here and Nigat will reply.' });
     await tg('sendMessage', { chat_id: String(process.env.TELEGRAM_ADMIN_CHAT_ID || ''), parse_mode: 'HTML', text: '<b>Wants to talk</b>  #u' + chat + '\n' + esc(who(user)) });
     return;
   }
-  if (d.startsWith('adv:s:')) { const i = +d.slice(6); if (!STARTERS[i]) return; await settle(STARTER_LABELS[i]); return turn(chat, user, STARTERS[i], { known: {}, asked: 0, msgs: [], first: '' }); }
-  if (d === 'adv:rec') { await settle('Just recommend a plan'); return turn(chat, user, 'Please recommend the best plan now with what you know.', st); }
-  if (d === 'adv:cont') { await settle('Carry on choosing my plan'); return turn(chat, user, 'Let us carry on choosing my plan.', st); }
-  if (d.startsWith('adv:o:')) { const t = label(d); if (!t) return; await settle(t); return turn(chat, user, t, st); }
+  if (d.startsWith('adv:s:')) { const i = +d.slice(6); if (!STARTERS[i]) return; return Promise.all([settle(STARTER_LABELS[i]), turn(chat, user, STARTERS[i], { known: {}, asked: 0, msgs: [], first: '' })]); }
+  if (d === 'adv:rec') return Promise.all([settle('Just recommend a plan'), turn(chat, user, 'Please recommend the best plan now with what you know.', st)]);
+  if (d === 'adv:cont') return Promise.all([settle('Carry on choosing my plan'), turn(chat, user, 'Let us carry on choosing my plan.', st)]);
+  if (d.startsWith('adv:o:')) { const t = label(d); if (!t) return; return Promise.all([settle(t), turn(chat, user, t, st)]); }
 }
 
 async function handle(req, res) {
