@@ -297,3 +297,30 @@ footer{padding-bottom:6rem}
 .bot-fab.tuck,.bot-fab.away{transform:translateX(48px)!important}
 .bot-fab img{pointer-events:none}
 }
+
+/* desktop: "Need help?" is an on/off switch, and on wide screens the chat docks on the left */
+.bot-new{display:none}
+@media(min-width:801px){
+body:has(.bot:not([hidden])) .bot-fab{display:block}
+.bot-fab .fab-in,.bot-fab:hover .fab-in{background:#fff!important;--fl-sun:#e8942a!important;box-shadow:inset 0 0 0 1px var(--ink);clip-path:none!important}
+.bot-fab:hover .fab-in{background:#fdf0db!important}
+.bot-fab[aria-expanded="true"] .fab-in{background:#a85a0a!important;--fl-sun:#ffd48a!important;box-shadow:none}
+.bot-fab[aria-expanded="true"] .fab-lbl,.bot-fab[aria-expanded="true"] .fl-ink{color:#fff;fill:#fff}
+}
+@media(min-width:1100px){
+body.docked{padding-left:380px}
+body.docked nav{left:380px;padding-left:2rem;padding-right:2rem}
+body.docked .hero,body.docked section,body.docked .who,body.docked footer{padding-left:2.5rem;padding-right:2.5rem}
+body.docked .hero{grid-template-columns:1.2fr .8fr;gap:2rem}
+body.docked .hero-title{font-size:clamp(2.4rem,3.6vw,4rem)}
+body.docked .shots{display:flex;flex-direction:column;gap:1.2rem;min-height:0;height:auto;width:100%;max-width:420px;justify-self:end}
+body.docked .shots figure{position:static;width:100%;margin:0;transform:none;inset:auto}
+body.docked .bot{left:0;right:auto;top:0;bottom:0;width:380px;height:100dvh;max-height:none;border-width:0 1px 0 0;box-shadow:none;clip-path:none;border-radius:0}
+body.docked .bot-big,body.docked .bot-min{display:none}
+body.docked .bot-new{display:inline-block;width:auto;padding:0 10px;font:600 12px var(--f-mono)}
+body.docked .bot.fresh .bot-log{flex:0 0 auto}
+body.docked .bot.fresh .bot-o{flex:1;max-height:none;border-top:0;display:block;overflow:auto}
+body.docked .bot.fresh .bot-qh{display:none}
+body.docked .bot.fresh .bot-ql{display:flex!important;flex-direction:column;gap:8px;max-height:none}
+body.docked .bot.fresh .bot-ql button{display:block;width:100%;text-align:left;padding:14px 16px;font-size:14px}
+}

@@ -455,6 +455,21 @@ function clearChat(){gen++;log.innerHTML='';ops.innerHTML='';ops.classList.remov
 fab.onclick=openChat;
 $('.bot-min',bot).onclick=hideChat;   /* back to just the logo, the conversation stays */
 $('.bot-x',bot).onclick=function(){clearChat();hideChat()};   /* back to just the logo, the conversation is cleared */
+
+/* "Need help?" toggle, docked panel on wide screens, and a New chat button */
+(function(){
+var b=document.querySelector('.bot'),f=document.querySelector('.bot-fab');if(!b||!f)return;
+var desk=matchMedia('(min-width:801px)'),log=b.querySelector('.bot-log');
+var n=document.createElement('button');n.type='button';n.className='bot-new';n.textContent='New chat';
+b.querySelector('.bot-btns').prepend(n);
+n.onclick=function(){b.querySelector('.bot-x').click();openChat()};
+var open1=f.onclick;f.onclick=function(e){if(desk.matches&&!b.hidden){hideChat();return}open1.call(this,e)};
+function sync(){var on=!b.hidden;f.setAttribute('aria-expanded',on?'true':'false');document.body.classList.toggle('docked',on&&matchMedia('(min-width:1100px)').matches);
+b.classList.toggle('fresh',!log.querySelector('.me'));setTimeout(placeHelp,30)}
+new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(sync).observe(log,{childList:true});
+addEventListener('resize',sync);sync();
+})();
 /* keep the chat above the on-screen keyboard (iPhone, Telegram Mini App): follow the visual viewport so the text box is never half hidden */
 var vv=window.visualViewport;
 function fitKb(){
@@ -561,3 +576,4 @@ if(moved||hidden){e.stopImmediatePropagation();e.preventDefault();if(!moved){f.c
 addEventListener('scroll',function(){if(!mq.matches)return;var y=scrollY;if(y>last+6)f.classList.add('away');else if(y<last-6)f.classList.remove('away');last=y;clearTimeout(t);t=setTimeout(function(){f.classList.remove('away')},900)},{passive:true});
 })();
 document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.bot-fab'))e.preventDefault()});
+
