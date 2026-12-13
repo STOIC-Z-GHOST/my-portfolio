@@ -256,3 +256,44 @@ body:has(.bot:not([hidden])) .bot-fab{display:none}
   .bot-o.qopen{max-height:calc(100dvh - 15rem)}
   .bot.kb .bot-o,.bot.kb .bot-n{display:none}   /* keyboard up on a phone held sideways: only the text box and the conversation fit */
 }
+
+/* desktop: helper sits beside the logo, always labelled */
+@media(min-width:801px){
+.bot-fab{left:var(--help-x,200px);right:auto;top:var(--help-y,16px);bottom:auto;filter:none}
+.bot-fab .fab-in,.bot-fab:hover .fab-in{--fl-sun:var(--ink);background:var(--accent);padding:6px 16px 6px 10px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.bot-fab .fab-logo{width:26px;height:25px}
+.bot-fab .fab-lbl,.bot-fab:hover .fab-lbl{max-width:9em;opacity:1;margin-left:8px}
+}
+.ask-nigat{display:none}
+@media(max-width:800px){.ask-nigat{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:1.4rem;font-size:14px;text-align:right}}
+@media(min-width:801px){.bot{left:var(--help-x,200px);right:auto;top:calc(var(--help-y,16px) + 48px);bottom:auto}.bot.big{height:min(760px,calc(100dvh - var(--help-y,16px) - 64px))}.bot:has(.bot-o.qopen):not(.big){height:min(640px,calc(100dvh - var(--help-y,16px) - 64px))}}
+@media(min-width:801px){.bot-fab{z-index:100}}
+
+/* review fixes */
+nav.scrolled{background:#dee8e9}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::marker{content:''}
+.faq summary{text-align:left;align-items:center}
+.who{display:flex;gap:14px;align-items:center;padding:1.4rem 4rem}
+.who p{font-size:14px;line-height:1.6;max-width:40em}.who b{display:block}.who a{color:var(--accent-ink)}
+@media(min-width:801px){
+nav,.hero,section,.who,footer{padding-left:max(4rem,calc((100% - 1152px)/2));padding-right:max(4rem,calc((100% - 1152px)/2))}
+.strip{padding-left:max(0px,calc((100% - 1280px)/2));padding-right:max(0px,calc((100% - 1280px)/2))}
+}
+@media(max-width:800px){
+nav{background:#dee8e9}
+.who{padding:1.4rem 1.5rem}
+.bot-fab{width:56px;height:56px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--paper);border:1px solid var(--ink);border-radius:50%;box-shadow:0 6px 18px rgba(18,48,58,.25);filter:none;right:14px}
+.bot-fab::after{content:'';position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#e8942a;border:2px solid var(--paper)}
+.bot-fab .fab-in{padding:0;background:none}
+footer{padding-bottom:6rem}
+.bot-btns button{width:44px;height:44px}
+}
+
+.who{align-items:flex-start}.who img{margin-top:3px;flex:none}
+.bot-btns{gap:6px}
+@media(max-width:800px){
+.bot-fab{touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .25s}
+.bot-fab.tuck,.bot-fab.away{transform:translateX(48px)!important}
+.bot-fab img{pointer-events:none}
+}

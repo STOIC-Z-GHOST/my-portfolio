@@ -352,6 +352,10 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-go]'
 var fab=document.createElement('button');fab.className='bot-fab';fab.type='button';fab.setAttribute('aria-label','Open the Muse helper');
 /* resting: just the logo. On hover or keyboard focus it grows into the orange "NEED HELP?" shape (see quote.css). The logo is drawn inline so it can turn one dark colour on the orange. */
 fab.innerHTML='<span class="fab-in"><svg class="fab-logo" viewBox="0 0 66 64" width="36" height="35" aria-hidden="true" focusable="false"><path class="fl-sun" d="M14 46a14 14 0 0 1 28 0z"/><g class="fl-rays" fill="none" stroke-width="3.6" stroke-linecap="round"><line x1="44.5" y1="36.5" x2="50.5" y2="33"/><line x1="37.5" y1="29.5" x2="41" y2="23.5"/><line x1="28" y1="27" x2="28" y2="20"/><line x1="18.5" y1="29.5" x2="15" y2="23.5"/><line x1="11.5" y1="36.5" x2="5.5" y2="33"/></g><rect class="fl-ink" x="4" y="50" width="56" height="4" rx="2"/><path class="fl-ink" d="M42 21C46 12 51 13 53 19C55 13 60 12 63 20C59 18 56 19 53 23C50 19 46 18 42 21Z"/></svg><span class="fab-lbl">Need help?</span></span>';
+/* desktop: keep the helper just right of the logo, whatever the header height is */
+function placeHelp(){var l=document.querySelector('.nav-logo');if(!l)return;var r=l.getBoundingClientRect(),s=document.documentElement.style;s.setProperty('--help-x',Math.round(r.right+28)+'px');s.setProperty('--help-y',Math.round(r.top+r.height/2-19)+'px')}
+placeHelp();['load','resize','scroll'].forEach(function(e){addEventListener(e,placeHelp,{passive:true})});
+var nv=document.getElementById('nav');if(nv)nv.addEventListener('transitionend',placeHelp);if(document.fonts)document.fonts.ready.then(placeHelp);
 var bot=document.createElement('div');bot.className='bot';bot.hidden=true;bot.setAttribute('role','dialog');bot.setAttribute('aria-label','Muse helper');
 bot.innerHTML='<div class="bot-h"><b>Muse helper</b><span class="bot-btns"><button type="button" class="bot-big" aria-label="Make the chat bigger" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9 7M2 14l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="bot-min" aria-label="Minimise the chat, keep the conversation" title="Minimise (keeps the conversation)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button type="button" class="bot-x" aria-label="Close the chat and clear it" title="Close and clear the chat">×</button></span></div><div class="bot-log" aria-live="polite"></div><div class="bot-o"></div><form class="bot-f"><input id="bot-q" type="text" maxlength="400" placeholder="Ask me anything" autocomplete="off" aria-label="Your question"><button type="submit" class="qb-b main">Send</button></form><p class="bot-n">Automated assistant. Please do not share passwords, ID numbers or payment details.</p>';
 document.body.appendChild(fab);document.body.appendChild(bot);
@@ -531,3 +535,26 @@ $('.bot-f',bot).addEventListener('submit',function(e){e.preventDefault();var i=$
   if(!adv.busy&&!busy&&wantsBuild(t)){say(t,1);advStart(t);return}
   chat(t)});
 })();
+
+/* phone: the helper can be dragged up or down, swiped into the right edge, and steps aside while scrolling down */
+(function(){
+var f=document.querySelector('.bot-fab');if(!f)return;
+var mq=matchMedia('(max-width:800px)'),sx,sy,sb,down=false,moved=false,last=scrollY,t;
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function place(b){f.style.bottom=Math.max(12,Math.min(b,innerHeight-150))+'px'}
+function apply(){if(!mq.matches){f.style.bottom='';f.classList.remove('tuck','away');return}
+if(get('fab-tuck')==='1')f.classList.add('tuck');var b=+get('fab-y');if(b)place(b)}
+apply();mq.addEventListener&&mq.addEventListener('change',apply);
+f.addEventListener('pointerdown',function(e){if(!mq.matches)return;e.preventDefault();down=true;moved=false;sx=e.clientX;sy=e.clientY;sb=parseFloat(getComputedStyle(f).bottom)||16;f.setPointerCapture&&f.setPointerCapture(e.pointerId)});
+f.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>8||Math.abs(dy)>8)moved=true;if(moved&&Math.abs(dy)>Math.abs(dx))place(sb-dy)});
+f.addEventListener('pointerup',function(e){if(!down)return;down=false;var dx=e.clientX-sx,dy=e.clientY-sy;
+if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy)){f.classList.toggle('tuck',dx>0);f.classList.remove('away');put('fab-tuck',dx>0?'1':'0')}
+else if(moved)put('fab-y',parseFloat(f.style.bottom)||'')});
+f.addEventListener('pointercancel',function(){down=false});
+/* a drag is not a tap, and the first tap on a tucked button only brings it out */
+f.addEventListener('click',function(e){if(!mq.matches)return;var hidden=f.classList.contains('tuck')||f.classList.contains('away');
+if(moved||hidden){e.stopImmediatePropagation();e.preventDefault();if(!moved){f.classList.remove('tuck','away');put('fab-tuck','0')}moved=false}},true);
+addEventListener('scroll',function(){if(!mq.matches)return;var y=scrollY;if(y>last+6)f.classList.add('away');else if(y<last-6)f.classList.remove('away');last=y;clearTimeout(t);t=setTimeout(function(){f.classList.remove('away')},900)},{passive:true});
+})();
+document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.bot-fab'))e.preventDefault()});
