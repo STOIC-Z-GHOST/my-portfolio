@@ -351,3 +351,7 @@ footer{padding-top:2rem!important;padding-bottom:2rem!important}
 @media(min-width:801px){#faq{grid-template-rows:auto 1fr}#faq>.title{align-self:start}}
 @media(min-width:801px){#faq>.title{grid-row:1}#faq>.faq{grid-row:1}#faq{grid-template-rows:auto}}
 @media(min-width:801px){section[id]{scroll-margin-top:48px}}
+#faq>h2.tag{font-weight:400;line-height:1.4;margin-top:0}
+@media(min-width:801px){#faq>h2.tag{grid-column:1;grid-row:1;align-self:start;padding-top:1.4rem}}
+@media(min-width:801px){#faq>.faq-head{grid-column:1;grid-row:1;align-self:start}#faq .faq-head .title{font-size:clamp(2rem,3vw,3rem);margin-bottom:0}}
+@media(min-width:801px) and (max-width:1000px){nav ul{gap:1.1rem!important}}
