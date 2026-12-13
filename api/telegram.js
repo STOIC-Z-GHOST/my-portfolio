@@ -10,8 +10,8 @@ const adv = require('./_advisor');
 const llm = require('./_llm');
 const KB = require('./_kb');
 
-const GREETING = 'Hi! I am the Muse bot. Ask me anything about plans, prices or how it works, tap Find my plan and I will ask a few quick questions, or tap Get a price to build an estimate. For anything important, Muse answers personally.';
-const GREETING_PLAIN = 'Hi! I am the Muse bot. Tap the button to build a price estimate, or just write your question here and Muse will reply.';
+const GREETING = 'Hi! I am the Nigat bot. Ask me anything about plans, prices or how it works, tap Find my plan and I will ask a few quick questions, or tap Get a price to build an estimate. For anything important, Muse answers personally.';
+const GREETING_PLAIN = 'Hi! I am the Nigat bot. Tap the button to build a price estimate, or just write your question here and Muse will reply.';
 const THANKS = 'Thanks for contacting us! We will be in touch soon with your price and all the details.';
 const send = (res, code, obj) => res.status(code || 200).send(JSON.stringify(obj || { ok: true }));
 
