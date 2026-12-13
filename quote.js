@@ -565,7 +565,7 @@ function apply(){if(!mq.matches){f.style.bottom='';f.classList.remove('tuck','aw
 if(get('fab-tuck')==='1')f.classList.add('tuck');var b=+get('fab-y');if(b)place(b)}
 apply();mq.addEventListener&&mq.addEventListener('change',apply);
 f.addEventListener('pointerdown',function(e){if(!mq.matches)return;e.preventDefault();down=true;moved=false;sx=e.clientX;sy=e.clientY;sb=parseFloat(getComputedStyle(f).bottom)||16;f.setPointerCapture&&f.setPointerCapture(e.pointerId)});
-f.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>8||Math.abs(dy)>8)moved=true;if(moved&&Math.abs(dy)>Math.abs(dx))place(sb-dy)});
+f.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>12||Math.abs(dy)>12)moved=true;if(moved&&Math.abs(dy)>Math.abs(dx))place(sb-dy)});
 f.addEventListener('pointerup',function(e){if(!down)return;down=false;var dx=e.clientX-sx,dy=e.clientY-sy;
 if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy)){f.classList.toggle('tuck',dx>0);f.classList.remove('away');put('fab-tuck',dx>0?'1':'0')}
 else if(moved)put('fab-y',parseFloat(f.style.bottom)||'')});

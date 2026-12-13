@@ -337,3 +337,17 @@ html body .bot-fab:hover .fab-in{background:#fbe5c8!important}
 html body .bot-fab[aria-expanded="true"] .fab-in{background:#12303a!important;--fl-sun:#ffd48a!important}
 html body .bot-fab[aria-expanded="true"] .fl-ink{fill:#fff!important}
 }
+
+/* spacing and width tidy */
+@media(min-width:801px){
+section{padding-top:4.5rem!important;padding-bottom:4.5rem!important}
+.about-grid{align-items:center}
+#faq{display:grid;grid-template-columns:1fr 2fr;column-gap:4rem;align-items:start}
+#faq>.tag{grid-column:1}#faq>.title{grid-column:1;grid-row:2}
+#faq>.faq{grid-column:2;grid-row:1/span 2;max-width:none;width:100%;margin:0}
+footer{padding-top:2rem!important;padding-bottom:2rem!important}
+}
+@media(max-width:800px){.bot-fab.tuck,.bot-fab.away{transform:translateX(40px)!important}.bot-fab::before{content:'';position:absolute;inset:-6px -4px -6px -14px}}
+@media(min-width:801px){#faq{grid-template-rows:auto 1fr}#faq>.title{align-self:start}}
+@media(min-width:801px){#faq>.title{grid-row:1}#faq>.faq{grid-row:1}#faq{grid-template-rows:auto}}
+@media(min-width:801px){section[id]{scroll-margin-top:48px}}
