@@ -45,13 +45,13 @@ const qsrc = fs.readFileSync(path.join(root, 'quote.js'), 'utf8');
 const qa = qsrc.indexOf('var CFG='), qz = qsrc.indexOf('\n};\nvar $=');
 if (qa < 0 || qz < 0) throw new Error('Could not find CFG in quote.js');
 const QCFG = new Function('return ' + qsrc.slice(qa + 8, qz + 2))();
-catalog.addons = QCFG.addons.map(a => ({ id: a.id, n: a.n, d: a.d, p: a.p, f: a.f.split(' '), m: !!a.m }));
+catalog.addons = QCFG.addons.map(a => ({ id: a.id, n: a.n, d: a.d, p: a.p, f: a.f.split(' '), m: !!a.m, not: a.not }));
 catalog.inc = QCFG.inc;
 const planLines = catalog.plans.map(p => '[' + p.i + '] ' + p.br + ' (kind ' + p.k + '), Level ' + p.l + ', "' + p.n + '", ' +
   (p.usd ? 'launch price $' + p.now + ' (list $' + p.usd + ')' : 'custom quote only') + '. ' + p.best + ' Includes: ' + p.has.join('; ') + '.').join('\n');
 const addonLines = catalog.addons.map(a => {
   const where = Object.keys(catalog.inc).map(k => Object.keys(catalog.inc[k]).filter(l => (' ' + catalog.inc[k][l] + ' ').includes(' ' + a.id + ' ')).map(l => k + ' L' + l)).reduce((x, y) => x.concat(y), []);
-  return a.id + ' | ' + a.n + ' | ' + a.d + ' | +$' + a.p + (a.m ? ' per month' : '') + ' | for kinds: ' + a.f.join(', ') + (where.length ? ' | already included in: ' + where.join(', ') : '');
+  return a.id + ' | ' + a.n + ' | ' + a.d + ' | +$' + a.p + (a.m ? ' per month' : '') + ' | for kinds: ' + a.f.join(', ') + (a.not ? ' | NOT available on: ' + a.not.replace(/(\d)$/, ' L$1') : '') + (where.length ? ' | already included in: ' + where.join(', ') : '');
 }).join('\n');
 
 const offer = strip(first(priceHtml, /<div class="offer[^"]*">([\s\S]*?)<\/div>/));
@@ -74,7 +74,7 @@ const RULES = [
 const FACTS = [
   'The quote builder (the Customise button) lets visitors add pages and features, change quantities, remove items and watch the total change. It shows the total in US dollars or birr using a live exchange rate, the 50% deposit, and an optional faster delivery for 15% more. It sends the estimate to Muse on Telegram or email.',
   'Levels build on the level below within a category (not custom web apps, where each level is a different product). Anything a level already includes is shown as Included in the quote builder and is not charged again.',
-  'Muse does not write marketing copy or legal text and does not take photos. The client provides their text, photos and logo. Muse places and formats them and resizes images.',
+  'Muse does not write marketing copy or legal text from scratch and does not take photos. Translating supplied text between English and Amharic is a paid add-on (Writing help). Domain and hosting renew every year (some monthly) and the client pays the providers directly. The client provides their text, photos and logo. Muse places and formats them and resizes images.',
   'Online payments for stores go through Chapa (Telebirr, CBE Birr and cards). Other payment gateways can be added one at a time once the client has the merchant account and test keys, and are quoted per project.',
   'Every online store includes an admin where the client adds, edits and removes products. How many products and photos it can hold depends on the client\'s hosting plan, which the client pays for directly. Muse can also enter products for the client as a paid service, per batch of 25.',
   'Multi-branch stores let the main admin add branch owners by email or ID, choose how online orders are routed, and approve stock transfers. Connecting an existing cash register or POS system is quoted separately.',

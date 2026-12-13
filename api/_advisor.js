@@ -55,7 +55,7 @@ function shape(j, known) {
       (Array.isArray(rec.addons) ? rec.addons : []).forEach(id => {
         id = String(id);
         const a = KB.catalog.addons.find(x => x.id === id);
-        if (!a || ids.includes(id) || a.f.indexOf(p.k) < 0 || inc.includes(id)) return;
+        if (!a || ids.includes(id) || a.f.indexOf(p.k) < 0 || a.not === p.k + p.l || inc.includes(id)) return;
         ids.push(id);
       });
       return { known: nk, plan: p.i, addons: ids.slice(0, 8), why: str(rec.why, 280), say: str(j.say, 200), custom };
@@ -144,7 +144,7 @@ function price(i, ids) {
   let sub = p.usd; const items = [], monthly = [];
   (ids || []).forEach(id => {
     const a = KB.catalog.addons.find(x => x.id === id);
-    if (!a || a.f.indexOf(p.k) < 0 || inc.includes(id)) return;
+    if (!a || a.f.indexOf(p.k) < 0 || a.not === p.k + p.l || inc.includes(id)) return;
     if (a.m) monthly.push({ n: a.n, cost: a.p }); else { sub += a.p; items.push({ n: a.n, cost: a.p }); }
   });
   return { plan: p, off, items, monthly, total: sub - sub * off };

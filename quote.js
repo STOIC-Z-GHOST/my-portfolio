@@ -12,8 +12,11 @@ var CFG={
     {id:'photo',n:'Photo and image editing',d:'Tidy and crop what you send',p:50,f:'landing business store'},
     {id:'logo',n:'Logo and colours refresh',d:'A tidy mark and palette',p:70,f:'landing business store telegram custom'},
     {id:'lang',n:'Amharic + English switch',d:'Visitors pick their language',p:90,f:'landing business store custom'},
+    {id:'botlang',n:'Bot replies in Amharic and English',d:'Customers choose their language in the chat',p:90,f:'telegram'},
+    {id:'write',n:'Writing help',d:'From $30 a page. I translate text you send between English and Amharic, not write it from scratch',p:30,max:12,u:'page',f:'landing business store'},
+    {id:'profile',n:'Company profile design',d:'From $150. Up to 8 pages, you send the text and photos',p:150,f:'business'},
     {id:'blog',n:'Blog or news',d:'Share updates, help people find you',p:80,f:'business'},
-    {g:'Features',id:'edit',n:'Edit it yourself',d:'A simple admin for text, photos and prices',p:120,f:'landing business'},
+    {g:'Features',id:'edit',n:'Edit it yourself',d:'A simple admin for text, photos and prices',p:120,f:'landing business',not:'business1'},
     {id:'book',n:'Booking or enquiry form',d:'Requests go straight to your Telegram',p:80,f:'landing business'},
     {id:'tgchat',n:'Telegram chat button',d:'Visitors message you in one tap',p:20,f:'landing business store'},
     {id:'maps',n:'Map and directions',d:'Help local customers find you',p:20,f:'landing business'},
@@ -22,7 +25,7 @@ var CFG={
     {id:'news',n:'Newsletter sign-up',d:'Grow a list of customers',p:60,f:'landing business store'},
     {id:'stats',n:'Visitor analytics',d:'See where visitors come from',p:40,f:'landing business store custom'},
     {id:'acc',n:'Customer accounts',d:'Logins and members-only areas',p:200,f:'business store'},
-    {g:'Shop and payments',id:'chapa',n:'Chapa online payments',d:'Customers pay online (Telebirr, CBE Birr and cards)',p:150,f:'store custom'},
+    {g:'Shop and payments',id:'chapa',n:'Chapa online payments',d:'Customers pay online (Telebirr, CBE Birr and cards)',p:150,f:'business store custom'},
     {id:'prod',n:'Product entry service',d:'I add your products for you, per batch of 25 (names, prices, photos). Every store also comes with a product admin where you can add your own',p:60,max:20,u:'batch',f:'store',self:'I will add products myself in the admin (included)',selfNote:'Products: you add them yourself in the admin (included). How many depends on your hosting plan'},
     {id:'srch',n:'Product search and filters',d:'Help shoppers find things fast',p:90,f:'store'},
     {id:'disc',n:'Discount codes and gift cards',d:'Run offers and sales',p:70,f:'store'},
@@ -38,8 +41,8 @@ var CFG={
   ],
   inc:{ /* what each level already includes, so nothing is charged twice. Levels build on the one below (not custom apps). Edit when you change a card */
     landing:{1:'tgchat',2:'tgchat rev book',3:'tgchat rev book lang stats'},
-    business:{1:'book maps',2:'book maps edit tgchat',3:'book maps edit tgchat lang seo',4:'book maps edit tgchat lang seo'},
-    store:{1:'chapa',2:'chapa ship disc acc alert',3:'chapa ship disc acc alert',4:'chapa ship disc acc alert'},
+    business:{1:'book maps',2:'book maps edit tgchat blog',3:'book maps edit tgchat blog lang seo',4:'book maps edit tgchat blog lang seo'},
+    store:{1:'chapa',2:'chapa ship disc acc alert wish',3:'chapa ship disc acc alert wish',4:'chapa ship disc acc alert wish'},
     telegram:{4:'bcast'},
     custom:{2:'chapa',3:'chapa',4:'chapa'}
   },
@@ -137,7 +140,7 @@ function applyFx(){
 function inc(a,t){return (' '+((CFG.inc[t.k]||{})[t.l]||'')+' ').indexOf(' '+a.id+' ')>-1}
 function calc(){
   var t=T[S.t],L=[],M=[],sub=t.usd;
-  CFG.addons.forEach(function(a){if(a.f.indexOf(t.k)<0||inc(a,t))return;var q=S.a[a.id]||0;
+  CFG.addons.forEach(function(a){if(a.f.indexOf(t.k)<0||a.not===t.k+t.l||inc(a,t))return;var q=S.a[a.id]||0;
     if(S.self[a.id]){L.push([a.selfNote||a.n+': you add them yourself',null,a.id]);return}
     if(!q)return;var c=q*a.p;
     if(a.m){M.push([a.n,c,a.id]);return}
@@ -211,7 +214,7 @@ function render(){
     if(!t.usd)h+='<p class="qb-note">This level is quoted per project. Choose it and we will talk through what you need.</p>';
     else{
       var vis=[],grp='',lg='';
-      CFG.addons.forEach(function(a){if(a.g)grp=a.g;if(a.f.indexOf(t.k)>-1)vis.push([a,grp])});
+      CFG.addons.forEach(function(a){if(a.g)grp=a.g;if(a.f.indexOf(t.k)>-1&&a.not!==t.k+t.l)vis.push([a,grp])});
       vis.forEach(function(v){var a=v[0];
         if(v[1]!==lg){h+=(lg?'</div>':'')+'<h4 class="qb-g">'+v[1]+'</h4><div class="qb-add">';lg=v[1]}
         if(inc(a,t)){h+='<div class="qb-row inc" data-a="'+a.id+'"><div><b>'+a.n+'</b><small>Already in your plan</small></div><span class="ck">✓ Included</span></div>';return}
@@ -506,7 +509,7 @@ function advTurn(text){
 }
 function advShow(d){
   var t=T[d.plan];if(!t||!t.usd)throw new Error('plan');
-  var pre={};(d.addons||[]).forEach(function(id){var a=CFG.addons.filter(function(z){return z.id===id})[0];if(a&&a.f.indexOf(t.k)>-1&&!inc(a,t))pre[id]=1});
+  var pre={};(d.addons||[]).forEach(function(id){var a=CFG.addons.filter(function(z){return z.id===id})[0];if(a&&a.f.indexOf(t.k)>-1&&a.not!==t.k+t.l&&!inc(a,t))pre[id]=1});
   var sv=[S.t,S.a,S.self,S.other,S.rush],c;S.t=t.i;S.a=pre;S.self={};S.other='';S.rush=0;
   try{c=calc()}finally{S.t=sv[0];S.a=sv[1];S.self=sv[2];S.other=sv[3];S.rush=sv[4]}
   var rows=c.L.map(function(x){return '<li><span>'+esc(x[0])+'</span>'+(x[1]!=null?'<b>+'+esc(mm(x[1]))+'</b>':'')+'</li>'}).join('')+c.M.map(function(x){return '<li><span>'+esc(x[0])+'</span><b>'+esc(mm(x[1]))+' a month</b></li>'}).join('');
