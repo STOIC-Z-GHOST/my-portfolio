@@ -329,3 +329,11 @@ body.docked .bot.bot,body.docked .bot.bot:has(.bot-o.qopen):not(.big){height:100
 body.docked .bot:not(.fresh) .bot-o.qopen{max-height:none;flex:none}
 body.docked .bot:not(.fresh) .bot-ql{max-height:none}
 }
+
+/* "Need help?" pill: dawn white, no border; dark while the chat is open */
+@media(min-width:801px){
+html body .bot-fab .fab-in,html body .bot-fab:hover .fab-in{background:#fdf1e2!important;--fl-sun:#e8942a!important;box-shadow:none!important;border-radius:99px!important;clip-path:none!important;padding:8px 18px 8px 14px!important}
+html body .bot-fab:hover .fab-in{background:#fbe5c8!important}
+html body .bot-fab[aria-expanded="true"] .fab-in{background:#12303a!important;--fl-sun:#ffd48a!important}
+html body .bot-fab[aria-expanded="true"] .fl-ink{fill:#fff!important}
+}
