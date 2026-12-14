@@ -577,3 +577,6 @@ addEventListener('scroll',function(){if(!mq.matches)return;var y=scrollY;if(y>la
 })();
 document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.bot-fab'))e.preventDefault()});
 
+
+/* phone menu: a tap on the blurred page closes it */
+document.addEventListener('click',function(e){var n=document.querySelector('nav.open');if(n&&!n.contains(e.target)){e.preventDefault();e.stopPropagation();var m=n.querySelector('.menu-btn');if(m)m.click()}},true);

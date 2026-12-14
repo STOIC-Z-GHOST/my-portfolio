@@ -355,3 +355,19 @@ footer{padding-top:2rem!important;padding-bottom:2rem!important}
 @media(min-width:801px){#faq>h2.tag{grid-column:1;grid-row:1;align-self:start;padding-top:1.4rem}}
 @media(min-width:801px){#faq>.faq-head{grid-column:1;grid-row:1;align-self:start}#faq .faq-head .title{font-size:clamp(2rem,3vw,3rem);margin-bottom:0}}
 @media(min-width:801px) and (max-width:1000px){nav ul{gap:1.1rem!important}}
+
+/* small phones: smaller helper, and a focused menu */
+@media(max-width:800px){
+html body .bot-fab{width:48px;height:48px;right:10px}
+html body .bot-fab .fab-logo{width:28px;height:27px}
+html body .bot-fab.tuck,html body .bot-fab.away{transform:translateX(30px)!important}
+html body .bot-fab::after{width:9px;height:9px}
+nav.open,nav.open .nav-links{background:#dee8e9}
+body:has(nav.open)::after{content:'';position:fixed;inset:0;z-index:99;background:rgba(18,48,58,.35);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+body:has(nav.open){overflow:hidden}
+}
+@media(max-width:380px){
+html body .bot-fab{width:44px;height:44px}
+html body .bot-fab .fab-logo{width:26px;height:25px}
+html body .bot-fab.tuck,html body .bot-fab.away{transform:translateX(26px)!important}
+}
