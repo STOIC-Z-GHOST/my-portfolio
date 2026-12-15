@@ -403,3 +403,11 @@ html body .bot-fab.tuck,html body .bot-fab.away{transform:translateX(26px)!impor
 .more-b{display:inline;background:none;border:0;padding:6px 0;font:inherit;color:var(--accent-ink);text-decoration:underline}
 }
 @media(max-width:800px){.wk-wrap .wk-ctl button{font:400 24px/1 var(--f-mono);padding-bottom:4px}}
+
+/* phones: centre the card, leave room so the arrows never cover it */
+@media(max-width:800px){
+.wk-track{padding-inline:8%;scroll-padding-inline:8%;gap:12px}
+.wk-track>*{flex:0 0 100%;scroll-snap-align:center}
+.wk-wrap .wk-ctl button{width:38px;height:38px;font-size:20px}
+.wk-wrap .wk-ctl button:first-child{left:-10px}.wk-wrap .wk-ctl button:last-of-type{right:-10px}
+}
