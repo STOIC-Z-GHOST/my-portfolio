@@ -595,7 +595,7 @@ function sync(){var i=Math.max(0,now());s.textContent=(i+1)+' / '+n;b[0].disable
 b[0].onclick=function(){t.scrollTo({left:(now()-1)*step(),behavior:'smooth'})};b[1].onclick=function(){t.scrollTo({left:(now()+1)*step(),behavior:'smooth'})};
 t.addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);sync();
 }
-var c=document.querySelector('#work .card');swipe(c&&c.parentNode,'project');swipe(document.querySelector('#pricing .tiers'),'price');
+var c=document.querySelector('#work .card');if(c){swipe(c.parentNode,'project');var pt=document.querySelector('#pricing .tiers');if(pt&&pt.querySelector(':scope > .tier'))swipe(pt,'price')}
 /* phones show the first sentence, with the rest one tap away */
 document.querySelectorAll('#work .card-body p:not(.lvl-badge)').forEach(function(p){
 var m=p.textContent.match(/^(.+?\.)\s+(.+)$/);if(!m)return;
