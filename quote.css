@@ -434,7 +434,7 @@ html body .bot-fab.tuck,html body .bot-fab.away{transform:translateX(26px)!impor
 .wk-bar .wk-track{border-top:1px solid var(--border)}
 .wk-bar .wk-track>*{padding-left:36px!important;padding-right:36px!important}
 }
-.off{display:inline-block;margin-left:8px;padding:2px 8px;font:600 12px/1.5 var(--f-mono);letter-spacing:.02em;background:#fbe5c8;color:#7a4a00;vertical-align:middle;white-space:nowrap}
+.off{display:inline-block;margin-left:8px;padding:0;font:600 13px/1.5 var(--f-mono);letter-spacing:.02em;background:none;color:var(--accent-ink);vertical-align:middle;white-space:nowrap}
 .spot{font-weight:500}
 @media(max-width:800px){
 .wk-proj{margin-bottom:30px}
@@ -444,3 +444,44 @@ html body .bot-fab.tuck,html body .bot-fab.away{transform:translateX(26px)!impor
 .wk-proj .wk-track{border:0}
 
 }
+
+/* plan groups: separate boxes that clearly open */
+.branch-hint{margin:2rem 0 -1.4rem;font:13px var(--f-mono);color:var(--accent-ink)}
+.branches{gap:14px;background:none;border:0}
+.branch{border:1px solid var(--border);transition:border-color .2s,box-shadow .2s}
+.branch:not([open]):hover,.branch[open]{border-color:var(--ink);box-shadow:0 6px 18px rgba(18,48,58,.1)}
+.branch summary{position:relative;padding:1.4rem 1.4rem 1.4rem}
+.branch .more{display:inline-flex;align-items:center;gap:10px;font:600 12px var(--f-mono);letter-spacing:.04em;color:var(--ink)}
+.branch .more::after{content:none!important}
+.branch .m-i{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);position:relative;flex:none;background:#fff}
+.branch .m-i::before,.branch .m-i::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:var(--ink);transform:translate(-50%,-50%);transition:transform .2s}
+.branch .m-i::after{transform:translate(-50%,-50%) rotate(90deg)}
+.branch[open] .m-i{background:var(--ink)}
+.branch[open] .m-i::before,.branch[open] .m-i::after{background:#fff}
+.branch[open] .m-i::after{transform:translate(-50%,-50%) rotate(0)}
+.branch[open] .m-t::before{content:'Hide levels'}.branch[open] .m-t{font-size:0}.branch[open] .m-t::before{font-size:12px}
+@media(max-width:800px){.branch summary{grid-template-columns:1fr auto;align-items:start}.branch .from{grid-column:2;grid-row:1}.branch .more{grid-column:1/-1;justify-content:space-between;order:4;border-top:1px solid var(--border);padding-top:12px;margin-top:4px}}
+
+/* closed groups show only the title and the starting price */
+.branch .more{display:none!important}
+.branch:not([open]) summary p{display:none}
+.branch summary{grid-template-columns:1fr auto 18px;align-items:center;gap:1rem;padding:1.3rem 1.4rem}
+.branch summary h3{grid-column:1}.branch .from{grid-column:2;grid-row:1}
+.branch summary::after{content:'';grid-column:3;grid-row:1;width:9px;height:9px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg) translateY(-2px);transition:transform .2s;justify-self:end}
+.branch[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.branch[open] summary p{grid-column:1/-1;margin-top:2px}
+@media(max-width:800px){.branch summary{grid-template-columns:1fr auto 18px}.branch .from{grid-column:2}}
+
+/* keep the description, add the 10% off tag, quieter link colour */
+.branch:not([open]) summary p{display:block}
+.fromwrap{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.fromwrap .off{margin:0}
+.branch summary h3{grid-column:1;grid-row:1}
+.branch summary p{grid-column:1/-1;grid-row:2;margin-top:2px;max-width:46em}
+.branch[open] summary p{margin-top:2px}
+@media(max-width:800px){
+.fromwrap{flex-direction:column-reverse;align-items:flex-end;gap:4px}
+}
+.qb-link{color:var(--accent-ink)!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.branch summary{row-gap:2px!important}.branch summary p{margin-top:0!important}
+.qb-link{font-weight:400!important;border:0!important;border-bottom:0!important;text-decoration-thickness:1px;text-decoration-color:var(--accent-ink)!important}
