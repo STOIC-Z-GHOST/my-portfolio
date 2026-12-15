@@ -583,18 +583,19 @@ document.addEventListener('click',function(e){var n=document.querySelector('nav.
 
 /* phones: arrows and a counter for the project and price cards */
 (function(){
-function swipe(t,what){
+function swipe(t,what,bar){
 if(!t)return;t.classList.add('wk-track');
-var n=t.children.length,w=document.createElement('div'),d=document.createElement('div');w.className='wk-wrap';d.className='wk-ctl';
+var n=t.children.length,w=document.createElement('div'),d=document.createElement('div');w.className='wk-wrap'+(bar?' wk-bar':'');d.className='wk-ctl';
 d.innerHTML='<button type="button" aria-label="Previous '+what+'">«</button><span></span><button type="button" aria-label="Next '+what+'">»</button>';
-t.before(w);w.appendChild(t);w.appendChild(d);
+t.before(w);if(bar){w.appendChild(d);w.appendChild(t)}else{w.appendChild(t);w.appendChild(d)}
 var b=d.querySelectorAll('button'),s=d.querySelector('span');
-function step(){return t.children[0].offsetWidth+12}
+function step(){return (t.children[0].offsetWidth||0)+12}
 function now(){return t.scrollLeft+t.clientWidth>=t.scrollWidth-4?n-1:Math.round(t.scrollLeft/step())}
 function sync(){var i=Math.max(0,now());s.textContent=(i+1)+' / '+n;b[0].disabled=i===0;b[1].disabled=i===n-1}
 b[0].onclick=function(){t.scrollTo({left:(now()-1)*step(),behavior:'smooth'})};b[1].onclick=function(){t.scrollTo({left:(now()+1)*step(),behavior:'smooth'})};
-t.addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);sync();
+t.addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);var dt=t.closest('details');if(dt)dt.addEventListener('toggle',function(){setTimeout(sync,50)});sync();
 }
+document.querySelectorAll('.branch > .tiers').forEach(function(t){swipe(t,'level',1)});
 var c=document.querySelector('#work .card');if(c){swipe(c.parentNode,'project');var pt=document.querySelector('#pricing .tiers');if(pt&&pt.querySelector(':scope > .tier'))swipe(pt,'price')}
 /* phones show the first sentence, with the rest one tap away */
 document.querySelectorAll('#work .card-body p:not(.lvl-badge)').forEach(function(p){
