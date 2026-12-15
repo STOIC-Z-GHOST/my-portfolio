@@ -581,15 +581,26 @@ document.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.
 /* phone menu: a tap on the blurred page closes it */
 document.addEventListener('click',function(e){var n=document.querySelector('nav.open');if(n&&!n.contains(e.target)){e.preventDefault();e.stopPropagation();var m=n.querySelector('.menu-btn');if(m)m.click()}},true);
 
-/* phones: arrows and a counter for the project cards */
+/* phones: arrows and a counter for the project and price cards */
 (function(){
-var c=document.querySelector('#work .card');if(!c)return;var t=c.parentNode;t.classList.add('wk-track');
-var n=t.children.length,d=document.createElement('div');d.className='wk-ctl';
-d.innerHTML='<button type="button" aria-label="Previous project">←</button><span></span><button type="button" aria-label="Next project">→</button>';var w=document.createElement('div');w.className='wk-wrap';t.before(w);w.appendChild(t);w.appendChild(d);
+function swipe(t,what){
+if(!t)return;t.classList.add('wk-track');
+var n=t.children.length,w=document.createElement('div'),d=document.createElement('div');w.className='wk-wrap';d.className='wk-ctl';
+d.innerHTML='<button type="button" aria-label="Previous '+what+'">«</button><span></span><button type="button" aria-label="Next '+what+'">»</button>';
+t.before(w);w.appendChild(t);w.appendChild(d);
 var b=d.querySelectorAll('button'),s=d.querySelector('span');
 function step(){return t.children[0].offsetWidth+12}
 function now(){return t.scrollLeft+t.clientWidth>=t.scrollWidth-4?n-1:Math.round(t.scrollLeft/step())}
-function sync(){var i=now();s.textContent=(i+1)+' / '+n;b[0].disabled=i===0;b[1].disabled=i===n-1}
+function sync(){var i=Math.max(0,now());s.textContent=(i+1)+' / '+n;b[0].disabled=i===0;b[1].disabled=i===n-1}
 b[0].onclick=function(){t.scrollTo({left:(now()-1)*step(),behavior:'smooth'})};b[1].onclick=function(){t.scrollTo({left:(now()+1)*step(),behavior:'smooth'})};
-t.addEventListener('scroll',sync,{passive:true});sync();
+t.addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);sync();
+}
+var c=document.querySelector('#work .card');swipe(c&&c.parentNode,'project');swipe(document.querySelector('#pricing .tiers'),'price');
+/* phones show the first sentence, with the rest one tap away */
+document.querySelectorAll('#work .card-body p:not(.lvl-badge)').forEach(function(p){
+var m=p.textContent.match(/^(.+?\.)\s+(.+)$/);if(!m)return;
+p.textContent=m[1]+' ';var r=document.createElement('span'),k=document.createElement('button');r.className='more-t';r.textContent=m[2]+' ';
+k.type='button';k.className='more-b';k.textContent='More';k.setAttribute('aria-expanded','false');
+k.onclick=function(){var o=p.classList.toggle('open');k.textContent=o?'Less':'More';k.setAttribute('aria-expanded',o)};
+p.append(r,k)});
 })();
