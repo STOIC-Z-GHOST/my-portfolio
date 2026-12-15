@@ -485,3 +485,14 @@ html body .bot-fab.tuck,html body .bot-fab.away{transform:translateX(26px)!impor
 .qb-link{color:var(--accent-ink)!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .branch summary{row-gap:2px!important}.branch summary p{margin-top:0!important}
 .qb-link{font-weight:400!important;border:0!important;border-bottom:0!important;text-decoration-thickness:1px;text-decoration-color:var(--accent-ink)!important}
+
+/* every button uses the cut-corner shape of "See prices" */
+.qb-b,.nav-links .nav-cta,.btn.outline{border:0!important;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 11px,100% 100%,11px 100%,0 calc(100% - 11px))}
+.qb-b{background:#fbe8cc;color:var(--ink)}
+.qb-b:hover{background:#f6d6a6;transform:translateY(-2px)}
+.qb-b.main{background:var(--accent);color:#0a0a0a}
+.qb-b.main:hover{background:#f5b95a}
+.qb-b:disabled{background:var(--bg3);color:var(--muted);opacity:.7}
+.btn.outline{background:#fbe8cc;color:var(--ink);padding:15px 32px}
+.btn.outline:hover{background:#f6d6a6;color:var(--ink)}
+@media(max-width:800px){.qb-b{padding:12px 18px}}

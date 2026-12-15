@@ -598,7 +598,7 @@ b[0].onclick=function(){t.scrollTo({left:(now()-1)*step(),behavior:'smooth'})};b
 t.addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);var dt=t.closest('details');if(dt)dt.addEventListener('toggle',function(){setTimeout(sync,50)});sync();
 }
 document.querySelectorAll('.branch > .tiers').forEach(function(t){swipe(t,'level',1)});
-var c=document.querySelector('#work .card');if(c){swipe(c.parentNode,'project',1);c.parentNode.parentNode.classList.add('wk-proj');var pt=document.querySelector('#pricing .tiers');if(pt&&pt.querySelector(':scope > .tier'))swipe(pt,'price')}
+var c=document.querySelector('#work .card');if(c){swipe(c.parentNode,'project',1);c.parentNode.parentNode.classList.add('wk-proj');var pt=document.querySelector('#pricing .tiers');if(pt&&pt.querySelector(':scope > .tier'))swipe(pt,'price',1)}
 /* phones show the first sentence, with the rest one tap away */
 document.querySelectorAll('#work .card-body p:not(.lvl-badge)').forEach(function(p){
 var m=p.textContent.match(/^(.+?\.)\s+(.+)$/);if(!m)return;
