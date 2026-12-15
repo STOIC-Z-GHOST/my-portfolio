@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
     else {
       const first = name.split(/\s+/)[0].replace(/[^\p{L}\p{M}'-]/gu, '').slice(0, 30);
       const m = autoReplyEmail(first);
-      const r = await brevo({ to: [{ email, name }], subject: 'Thanks for contacting Muse', html: m.html, text: m.text });
+      const r = await brevo({ to: [{ email, name }], subject: 'Thanks for contacting Nigat', html: m.html, text: m.text });
       emailResult = r.ok ? 'sent' : 'failed';
     }
   }

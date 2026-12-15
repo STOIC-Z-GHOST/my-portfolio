@@ -20,7 +20,7 @@ If nothing is set up, or Telegram and email both fail, the page says so and show
 | `SITE_URL` | `https://nigat.us.ci` (optional, this is the default) | Mini App button |
 | `BREVO_API_KEY` | Brevo API key (not the SMTP key) | Email |
 | `MAIL_FROM` | `contact@nigat.us.ci` (a sender you verified in Brevo) | Email |
-| `MAIL_FROM_NAME` | `Muse` (optional) | Email |
+| `MAIL_FROM_NAME` | `Nigat` (optional) | Email |
 | `ADMIN_EMAIL` | Where you want a copy of each request. Optional when Telegram is set up, required if you use email without Telegram | Email copy to you |
 
 Each part is optional. Telegram alone works, email alone works, or both.
@@ -74,7 +74,7 @@ So keep ImprovMX for receiving (its MX records stay) and add Brevo for sending.
 
 The form's auto-reply only works for people who use "Send now". Someone who emails `contact@nigat.us.ci` from their own mail app is not covered, because forwarding cannot reply. The simple fix is Gmail's own vacation responder: Gmail, Settings, See all settings, General, Vacation responder.
 
-- Subject: `Thanks for contacting Muse`
+- Subject: `Thanks for contacting Nigat`
 - Message: `Thanks for contacting us! We will be in touch soon with your price and all the details. If this message landed in your spam folder, please mark it as "Not spam" so our next messages reach you.`
 - Leave "Only send a response to people in my Contacts" off. Gmail answers each sender at most once every few days.
 

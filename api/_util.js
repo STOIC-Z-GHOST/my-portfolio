@@ -59,7 +59,7 @@ async function brevo(msg) {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST', signal: ctl.signal,
       headers: { 'api-key': key, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ sender: { name: process.env.MAIL_FROM_NAME || 'Muse', email: from }, to: msg.to, replyTo: msg.replyTo || { email: from }, subject: msg.subject, htmlContent: msg.html, textContent: msg.text })
+      body: JSON.stringify({ sender: { name: process.env.MAIL_FROM_NAME || 'Nigat', email: from }, to: msg.to, replyTo: msg.replyTo || { email: from }, subject: msg.subject, htmlContent: msg.html, textContent: msg.text })
     });
     clearTimeout(timer);
     return { ok: r.ok, status: r.status };

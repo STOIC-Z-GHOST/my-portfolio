@@ -1,4 +1,4 @@
-/* Muse quote builder + helper bot. Reads your pricing tiers from pricing.html (change prices there).
+/* Nigat quote builder + helper bot. Reads your pricing tiers from pricing.html (change prices there).
    Add-on prices, deposit, rush fee, hidden platforms and bot answers live in CFG below. */
 (function(){
 var CFG={
