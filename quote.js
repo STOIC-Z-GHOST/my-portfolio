@@ -453,6 +453,8 @@ function openChat(){bot.hidden=false;if(!started){started=1;say('Hi, I am the Ni
 function hideChat(){bot.hidden=true;try{fitKb()}catch(e){}fab.focus()}
 function clearChat(){gen++;log.innerHTML='';ops.innerHTML='';ops.classList.remove('qopen');hist=[];busy=0;lastAt=0;pick={};started=0;adv={on:0,known:{},msgs:[],asked:0,busy:0,last:null};bot.classList.remove('big');var bg=$('.bot-big',bot);bg.setAttribute('aria-pressed','false');bg.setAttribute('aria-label','Make the chat bigger');$('#bot-q').value=''}
 fab.onclick=openChat;
+/* the "Can't tell which level?" box opens the helper and starts the plan finder; the result can then be sent to Muse (Telegram and email), and if the AI is down the normal contact route takes over */
+document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('[data-ask-helper]');if(!l)return;e.preventDefault();openChat();if(!adv.on||!adv.last)advStart()});
 $('.bot-min',bot).onclick=hideChat;   /* back to just the logo, the conversation stays */
 $('.bot-x',bot).onclick=function(){clearChat();hideChat()};   /* back to just the logo, the conversation is cleared */
 
@@ -534,7 +536,7 @@ function advShow(d){
   log.appendChild(el);log.scrollTop=log.scrollHeight;adv.on=0;adv.last=null;
   var kv=[],kn=d.known||{};['business','goal','location','size','languages','payments','budget','timeline','notes'].forEach(function(k){if(kn[k])kv.push(k+': '+kn[k])});
   var note=kv.length?('From the helper chat. '+kv.join('; ')).slice(0,300):'';
-  ask([['Customise with these',function(){bot.hidden=true;open(t.i,1,pre,note)}],['Send me this estimate',function(){bot.hidden=true;open(t.i,2,pre,note)}],['Talk to Muse',talk],['Start over',function(){advStart()}]]);
+  ask([['Customise with these',function(){bot.hidden=true;open(t.i,1,pre,note)}],['Send this to Muse',function(){bot.hidden=true;open(t.i,2,pre,note)}],['Talk to Muse',talk],['Start over',function(){advStart()}]]);
   setTimeout(function(){log.scrollTop=log.scrollHeight},60);   /* the buttons take room, so scroll to the bottom again */
 }
 /* Telegram Mini App: Telegram opens the page with #tgWebAppData=... (or the bot's link has ?tg=1). Then Telegram's own script is loaded and the visitor's profile is used. */
