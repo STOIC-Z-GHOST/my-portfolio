@@ -101,9 +101,9 @@ try{tzET=Intl.DateTimeFormat().resolvedOptions().timeZone==='Africa/Addis_Ababa'
 if(saved==='ETB'||saved==='USD'){CUR=saved;WHY='saved'}else if(tzET){CUR='ETB';WHY='tz'}
 var PREF=CUR;CUR=PREF==='ETB'&&haveRate()?'ETB':'USD';S.cur=CUR;   /* PREF is what the visitor wants; CUR is what can be shown right now */
 function mm(u,plus){return CUR==='ETB'&&haveRate()?etbR(u)+' ETB'+(plus?'+':''):'$'+Math.round(u).toLocaleString()+(plus?'+':'')}
-function prHTML(t){var pl=t.plus?'+':'',fw=t.fromw?'from ':'',n=Math.round(t.now).toLocaleString();
-  if(CUR==='ETB')return (t.off?'<s>'+etbR(t.usd)+pl+' ETB</s> ':'')+fw+etbR(t.now)+' ETB'+pl+'<small>about $'+n+pl+'</small>';
-  return (t.off?'<s>$'+Math.round(t.usd).toLocaleString()+pl+'</s> ':'')+fw+'$'+n+pl+(haveRate()?'<small>'+etbR(t.now)+' ETB'+pl+'</small>':'')+''}
+function prHTML(t){var pl=t.plus?'+':'',fw=t.fromw?'from ':'',n=Math.round(t.now).toLocaleString();var bd=t.off?' <span class="off">'+Math.round(t.off*100)+'% off</span>':'';
+  if(CUR==='ETB')return (t.off?'<s>'+etbR(t.usd)+pl+' ETB</s> ':'')+fw+etbR(t.now)+' ETB'+pl+bd+'<small>about $'+n+pl+'</small>';
+  return (t.off?'<s>$'+Math.round(t.usd).toLocaleString()+pl+'</s> ':'')+fw+'$'+n+pl+bd+(haveRate()?'<small>'+etbR(t.now)+' ETB'+pl+'</small>':'')+''}
 document.querySelectorAll('.spot').forEach(function(s){s.dataset.o=s.innerHTML});
 function skin(){
   T.forEach(function(t){if(t.pr&&t.usd)t.pr.innerHTML=prHTML(t)});
@@ -596,7 +596,7 @@ b[0].onclick=function(){t.scrollTo({left:(now()-1)*step(),behavior:'smooth'})};b
 t.addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);var dt=t.closest('details');if(dt)dt.addEventListener('toggle',function(){setTimeout(sync,50)});sync();
 }
 document.querySelectorAll('.branch > .tiers').forEach(function(t){swipe(t,'level',1)});
-var c=document.querySelector('#work .card');if(c){swipe(c.parentNode,'project');var pt=document.querySelector('#pricing .tiers');if(pt&&pt.querySelector(':scope > .tier'))swipe(pt,'price')}
+var c=document.querySelector('#work .card');if(c){swipe(c.parentNode,'project',1);c.parentNode.parentNode.classList.add('wk-proj');var pt=document.querySelector('#pricing .tiers');if(pt&&pt.querySelector(':scope > .tier'))swipe(pt,'price')}
 /* phones show the first sentence, with the rest one tap away */
 document.querySelectorAll('#work .card-body p:not(.lvl-badge)').forEach(function(p){
 var m=p.textContent.match(/^(.+?\.)\s+(.+)$/);if(!m)return;

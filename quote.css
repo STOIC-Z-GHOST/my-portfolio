@@ -434,3 +434,13 @@ html body .bot-fab.tuck,html body .bot-fab.away{transform:translateX(26px)!impor
 .wk-bar .wk-track{border-top:1px solid var(--border)}
 .wk-bar .wk-track>*{padding-left:36px!important;padding-right:36px!important}
 }
+.off{display:inline-block;margin-left:8px;padding:2px 8px;font:600 12px/1.5 var(--f-mono);letter-spacing:.02em;background:#fbe5c8;color:#7a4a00;vertical-align:middle;white-space:nowrap}
+.spot{font-weight:500}
+@media(max-width:800px){
+.wk-proj{margin-bottom:30px}
+.wk-proj .wk-track>*{padding:0!important}
+.wk-proj .wk-track .card-body{padding:1.2rem 36px!important}
+.wk-proj .wk-ctl span{top:auto;bottom:-28px;right:auto;left:50%;transform:translateX(-50%);font-size:14px}
+.wk-proj .wk-track{border:0}
+
+}
