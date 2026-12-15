@@ -496,3 +496,15 @@ html body .bot-fab.tuck,html body .bot-fab.away{transform:translateX(26px)!impor
 .btn.outline{background:#fbe8cc;color:var(--ink);padding:15px 32px}
 .btn.outline:hover{background:#f6d6a6;color:var(--ink)}
 @media(max-width:800px){.qb-b{padding:12px 18px}}
+
+/* plan group boxes on phones: title and arrow on one row, the price under them, nothing can overflow */
+@media(max-width:800px){
+.branch{min-width:0;overflow:hidden}
+.branch summary{grid-template-columns:minmax(0,1fr) 18px!important;gap:6px 12px!important;align-items:start!important}
+.branch summary h3{grid-column:1;grid-row:1;min-width:0;overflow-wrap:anywhere}
+.branch summary::after{grid-column:2;grid-row:1;margin-top:8px}
+.fromwrap{grid-column:1/-1!important;grid-row:2!important;justify-content:flex-start!important;flex-direction:row!important;align-items:baseline!important;gap:8px!important}
+.branch .from{display:flex;align-items:baseline;gap:8px;font-size:1.35rem;white-space:normal}
+.branch .from small{display:inline}
+.branch summary p{grid-column:1/-1!important;grid-row:3!important;overflow-wrap:break-word}
+}
