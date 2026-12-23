@@ -532,3 +532,39 @@ body.docked nav .nav-links a{letter-spacing:.06em}
 html body.docked .bot-fab .fab-in{padding:6px 14px 6px 11px!important}
 body.docked .strip h3{font-size:clamp(1.25rem,2.1vw,1.9rem)}
 }
+
+/* chat: calm, soft style (plain helper text, round chips, coloured bubbles, arrow send) */
+.bot-log .bt{background:none;border:0;padding:2px 0;max-width:96%}
+.bot-log .me{background:var(--accent);color:#0a0a0a;border-radius:18px 18px 4px 18px;padding:10px 16px}
+.bot-log .bot-card{border:0;border-radius:16px;background:#fff}
+.bot-o button,.bot-ql button{border:0!important;background:#fcefdc!important;color:var(--ink);border-radius:999px;padding:10px 18px;min-height:40px;clip-path:none}
+.bot-o button:hover,.bot-ql button:hover{background:#f8dfb8!important}
+.bot-qh{border:0!important;background:#fcefdc!important;border-radius:999px;clip-path:none}
+.bot-f{align-items:center}
+.bot-f input{border:0;background:#fff;border-radius:999px;padding:13px 18px;box-shadow:0 0 0 1px var(--border);clip-path:none}
+.bot-f input:focus{outline:0;box-shadow:0 0 0 2px var(--ink)}
+.bot-f .bot-send{flex:none;width:46px;height:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;clip-path:none!important;background:var(--accent);color:#0a0a0a;transform:none}
+.bot-f .bot-send:hover{background:#f5b95a;transform:none}
+@media(min-width:1100px){
+body.docked .bot .bot-ql{border:0!important;background:none!important;padding:0 16px 8px}
+body.docked .bot.fresh .bot-o{padding:0}
+body.docked .bot.fresh .bot-ql{gap:10px}
+body.docked .bot.fresh .bot-ql button{width:100%;text-align:left;padding:14px 20px;border-radius:16px;font-size:15px}
+/* first screen: three questions, the rest behind "More questions" */
+body.docked .bot.fresh .bot-o:not(.qopen) .bot-ql button:nth-child(3),body.docked .bot.fresh .bot-o:not(.qopen) .bot-ql button:nth-child(4){display:none}
+body.docked .bot.fresh .bot-qh{display:flex!important;width:auto;margin:6px 16px 0;padding:6px 4px;background:none!important;border-radius:0;font-weight:400;font-size:13px;color:var(--muted);min-height:0;gap:6px;justify-content:flex-start}
+body.docked .bot.fresh .bot-qh span:first-child{text-transform:none;letter-spacing:0}
+}
+@media(min-width:1100px){body.docked .bot.fresh .bot-o{display:flex!important;flex-direction:column;flex:1}body.docked .bot.fresh .bot-ql{order:1}body.docked .bot.fresh .bot-qh{order:2;font-family:var(--f-body)!important}}
+@media(min-width:1100px){body.docked .bot.fresh .bot-o{justify-content:flex-start;align-content:flex-start}body.docked .bot.fresh .bot-ql{flex:none}body.docked .bot.fresh .bot-qh{align-self:flex-start;flex:none;margin:8px 16px 0}}
+
+/* same chat on every screen: three starter chips, "More questions" underneath */
+.bot .bot-ql{border:0!important;background:none!important}
+.bot-qh{font-family:var(--f-body)!important;text-transform:none!important;letter-spacing:0!important;font-weight:500}
+.bot.fresh .bot-o{display:flex!important;flex-direction:column;flex:1 1 auto;justify-content:flex-start;align-content:flex-start;padding:6px 16px 8px;overflow-y:auto;overflow-x:hidden;max-height:none;border-top:0}
+.bot.fresh .bot-ql{display:flex!important;flex-direction:column;gap:10px;order:1;flex:none;max-height:none;overflow:visible;padding:0}
+.bot.fresh .bot-ql button{display:block;width:100%;text-align:left;padding:14px 20px;border-radius:16px;font-size:15px;white-space:normal;min-height:0}
+.bot.fresh .bot-o:not(.qopen) .bot-ql button:nth-child(3),.bot.fresh .bot-o:not(.qopen) .bot-ql button:nth-child(4){display:none}
+.bot.fresh .bot-qh{display:flex!important;order:2;align-self:flex-start;flex:none;width:auto;margin:8px 0 0;padding:6px 4px;background:none!important;border-radius:0;font-weight:400;font-size:13px;color:var(--muted);min-height:0;gap:6px;justify-content:flex-start}
+.bot.fresh .bot-log{flex:0 0 auto!important;overflow:visible;min-height:0}.bot.fresh .bot-log .bt{padding-top:6px}
+.bot.fresh .bot-o{flex-direction:column!important;flex-wrap:nowrap!important}.bot.fresh .bot-qh{margin-top:8px}
