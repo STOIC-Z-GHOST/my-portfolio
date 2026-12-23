@@ -49,7 +49,7 @@ var CFG={
   tz:[[-720,'Baker Island'],[-660,'Samoa'],[-600,'Hawaii'],[-540,'Alaska'],[-480,'US Pacific'],[-420,'US Mountain'],[-360,'US Central, Mexico City'],[-300,'US Eastern, Bogota'],[-240,'Atlantic, Caracas'],[-210,'Newfoundland'],[-180,'Brazil, Argentina'],[-120,'Mid-Atlantic'],[-60,'Azores'],[0,'London, Accra, Dakar'],[60,'Central Europe, Lagos'],[120,'Cairo, Johannesburg, Athens'],[180,'Addis Ababa, Nairobi, Riyadh, Moscow'],[210,'Tehran'],[240,'Dubai, Baku'],[270,'Kabul'],[300,'Pakistan, Tashkent'],[330,'India, Sri Lanka'],[345,'Nepal'],[360,'Bangladesh, Almaty'],[390,'Myanmar'],[420,'Bangkok, Jakarta'],[480,'Beijing, Singapore, Perth'],[540,'Tokyo, Seoul'],[570,'Adelaide'],[600,'Sydney, Brisbane'],[660,'Solomon Islands'],[720,'Auckland, Fiji'],[780,'Tonga'],[840,'Kiribati']],
   home:180,               /* your own offset (UTC+3), used to show the call time in Addis time */
   time:'Some projects take a few weeks, others can take months. The exact date goes in your fixed quote.',
-  pay:'You get a fixed quote first. A deposit starts the work and the rest is due when it goes live. Pay in birr or dollars.'
+  pay:'You get a fixed quote first. Payment is in three steps: 30% to start, 40% after you approve the design and live preview, 30% when it goes live. Pay in birr or dollars.'
 };
 var $=function(s,r){return (r||document).querySelector(s)},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var T=[],MN=['January','February','March','April','May','June','July','August','September','October','November','December'],now=new Date();
@@ -240,7 +240,7 @@ function render(){
         (TG?'':'<label class="qb-l">Telegram username <i>(optional)</i><input id="qb-tgu" autocomplete="off" maxlength="33" placeholder="@username" value="'+esc(S.tg)+'"></label><label class="qb-l">Phone or WhatsApp <i>(optional)</i><input id="qb-ph" type="tel" autocomplete="tel" maxlength="30" value="'+esc(S.ph)+'"></label>')+
         '<p class="qb-note">If you add an email, we send a confirmation there. Please check your spam folder and mark it as "Not spam".</p>'+
         '<input id="qb-hp" class="qb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">'+
-        '<p class="qb-note" id="qb-hint3"></p><p class="qb-note" id="qb-m"></p><div class="qb-nav"><button type="button" class="qb-b" data-step="2">Back</button><button type="button" class="qb-b main" id="qb-now" data-short="Send">Send now</button></div>';
+        '<p class="qb-note qb-pay">Payment in three steps: 30% to start, 40% after you approve the design and live preview, 30% when it goes live.</p><p class="qb-note" id="qb-hint3"></p><p class="qb-note" id="qb-m"></p><div class="qb-nav"><button type="button" class="qb-b" data-step="2">Back</button><button type="button" class="qb-b main" id="qb-now" data-short="Send">Send now</button></div>';
       if(!TG){
         var cards='';
         pl.forEach(function(p){if(CFG.hide.indexOf(p[0])>-1||!link(p[3]))return;cards+='<button type="button" class="qb-card" data-pl="'+p[0]+'"><b>'+p[1]+'</b><small>'+p[2]+'</small>'+(p[4]?'<small class="qb-spam">'+p[4]+'</small>':'')+'</button>'});

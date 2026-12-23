@@ -1,12 +1,14 @@
-@font-face{font-family:'Playfair Display';src:url('fonts/PlayfairDisplay-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
-@font-face{font-family:'Space Grotesk';src:url('fonts/SpaceGrotesk-Variable.woff2') format('woff2');font-weight:400 700;font-style:normal;font-display:swap}
-@font-face{font-family:'IBM Plex Mono';src:url('fonts/IBMPlexMono-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
-@font-face{font-family:'IBM Plex Mono';src:url('fonts/IBMPlexMono-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
-:root{--f-head:'Playfair Display',Georgia,'Times New Roman',serif;--f-body:'Space Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Ethiopic',sans-serif;--f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;--f-num:'Space Grotesk',system-ui,sans-serif}
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/BricolageGrotesque-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Outfit';src:url('fonts/Outfit-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Outfit';src:url('fonts/Outfit-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Outfit';src:url('fonts/Outfit-SemiBold.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Space Mono';src:url('fonts/SpaceMono-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Space Mono';src:url('fonts/SpaceMono-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+:root{--f-head:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--f-body:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Ethiopic',sans-serif;--f-mono:'Space Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--f-num:'Space Grotesk',system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{color-scheme:light;--bg-solid:#dfe9e9;--bg:#dfe9e9;--bg2:#dde8e7;--bg3:#d3e1e0;--border:rgba(18,48,58,.14);--accent-ink:#7a4700;--ink:#12303a;--accent:#f0a63a;--accent2:#f0a63a;--text:#12303a;--muted:#587880;--muted2:#365860}
 html{scroll-behavior:smooth;overflow-x:clip}
-body{background:var(--bg-solid);color:var(--text);font:16px/1.7 var(--f-body);overflow-x:hidden}
+body{background:var(--bg-solid);color:var(--text);font:17px/1.7 var(--f-body);overflow-x:hidden}
 h1,h2,h3,.nav-logo{font-family:var(--f-head);font-weight:700;letter-spacing:-.03em;line-height:1.1}
 a{color:var(--accent-ink)}
 img,video{max-width:100%;display:block}
@@ -349,3 +351,15 @@ footer{padding-bottom:5.5rem}
 
 /* the typing cursor follows the text colour, so it cannot turn white on the light fields inside Telegram's dark theme */
 input,textarea,select{caret-color:var(--ink)}
+
+/* top-bar back link on case-study pages (replaces the floating button) */
+.back-fab{display:none!important}
+.nav-back{display:inline-flex;align-items:center;margin-left:18px;padding:9px 16px;font:500 12px var(--f-mono);letter-spacing:.04em;color:var(--ink);background:#fbe8cc;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));text-decoration:none;transition:background .2s}
+.nav-back:hover{background:#f6d6a6}
+@media(max-width:800px){.nav-back{margin-left:12px;padding:8px 12px}}
+.nav-back{margin-right:auto}
+
+/* type: Bricolage Grotesque headlines, Outfit text and labels, Space Mono only for tech tags and small print */
+h1,h2,h3,h4,.nav-logo{letter-spacing:-.025em}
+.btn,.menu-btn,.back-fab,.nav-links a,.tag,.badge,.lvl,.best,.free,.spot,.deal,.built,.fine,.hero-note,.qb-b,.qb-steps,.qb-g,.bot-fab,.bot-n,.rc-lab,.rc-bd,.rc-f,.cur button,.pp,.ck,figcaption,.flag,.more,.opt em,.flabel,#qb-hint,.nav-back,.off,.lvl-badge,.bot-fab .fab-lbl,.from small,.qb-link,.bot-new{font-family:var(--f-body)!important;font-weight:500}
+small,.card-tags span,.pr small,.tags span{font-family:var(--f-mono)!important;font-weight:400}

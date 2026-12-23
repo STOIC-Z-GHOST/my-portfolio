@@ -72,7 +72,7 @@ const RULES = [
 ];
 /* ---- extra facts that are not on the cards (keep these true) ---- */
 const FACTS = [
-  'The quote builder (the Customise button) lets visitors add pages and features, change quantities, remove items and watch the total change. It shows the total in US dollars or birr using a live exchange rate, the 50% deposit, and an optional faster delivery for 15% more. It sends the estimate to Muse on Telegram or email.',
+  'The quote builder (the Customise button) lets visitors add pages and features, change quantities, remove items and watch the total change. It shows the total in US dollars or birr using a live exchange rate, the payment steps (30% to start, 40% after the design and live preview, 30% on launch), and an optional faster delivery for 15% more. It sends the estimate to Muse on Telegram or email.',
   'Levels build on the level below within a category (not custom web apps, where each level is a different product). Anything a level already includes is shown as Included in the quote builder and is not charged again.',
   'Muse does not write marketing copy or legal text from scratch and does not take photos. Translating supplied text between English and Amharic is a paid add-on (Writing help). Domain and hosting renew every year (some monthly) and the client pays the providers directly. The client provides their text, photos and logo. Muse places and formats them and resizes images.',
   'Online payments for stores go through Chapa (Telebirr, CBE Birr and cards). Other payment gateways can be added one at a time once the client has the merchant account and test keys, and are quoted per project.',

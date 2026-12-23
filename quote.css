@@ -508,3 +508,27 @@ html body .bot-fab.tuck,html body .bot-fab.away{transform:translateX(26px)!impor
 .branch .from small{display:inline}
 .branch summary p{grid-column:1/-1!important;grid-row:3!important;overflow-wrap:break-word}
 }
+
+/* quieter section labels: no line, and no label where the heading says it all */
+.tag::before{display:none}
+.tag{gap:0}
+
+/* project cards on phones: tighter, grouped layout */
+@media(max-width:800px){
+.wk-proj .wk-track .card-body{display:flex;flex-direction:column;gap:10px;padding:1.1rem 36px 1.2rem!important}
+.wk-proj .wk-track .card-body h3{margin:0}
+.wk-proj .wk-track .card-body p{margin:0}
+.wk-proj .wk-track .lvl-badge{font-size:12px;color:var(--muted)}
+.wk-proj .wk-track .card-tags{margin:2px 0 0}
+.wk-proj .wk-track .card-links{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:nowrap;gap:18px;font-size:13px}
+.wk-proj .wk-track .card-links a{white-space:nowrap}
+}
+.qb-pay{font-weight:500;color:var(--ink)}
+
+/* docked chat panel: keep the whole menu visible and the stat strip tidy */
+@media(min-width:1100px) and (max-width:1399px){
+body.docked nav .nav-links{gap:1.15rem}
+body.docked nav .nav-links a{letter-spacing:.06em}
+html body.docked .bot-fab .fab-in{padding:6px 14px 6px 11px!important}
+body.docked .strip h3{font-size:clamp(1.25rem,2.1vw,1.9rem)}
+}
