@@ -568,3 +568,8 @@ body.docked .bot.fresh .bot-qh span:first-child{text-transform:none;letter-spaci
 .bot.fresh .bot-qh{display:flex!important;order:2;align-self:flex-start;flex:none;width:auto;margin:8px 0 0;padding:6px 4px;background:none!important;border-radius:0;font-weight:400;font-size:13px;color:var(--muted);min-height:0;gap:6px;justify-content:flex-start}
 .bot.fresh .bot-log{flex:0 0 auto!important;overflow:visible;min-height:0}.bot.fresh .bot-log .bt{padding-top:6px}
 .bot.fresh .bot-o{flex-direction:column!important;flex-wrap:nowrap!important}.bot.fresh .bot-qh{margin-top:8px}
+
+/* the chat scrolls on its own; the page behind it does not move */
+.bot,.bot-log,.bot-o,.bot-ql{overscroll-behavior:contain}
+body.chat-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+.bot-qh{text-align:left}

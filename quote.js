@@ -466,8 +466,13 @@ var n=document.createElement('button');n.type='button';n.className='bot-new';n.t
 b.querySelector('.bot-btns').prepend(n);
 n.onclick=function(){b.querySelector('.bot-x').click();openChat()};
 var open1=f.onclick;f.onclick=function(e){if(desk.matches&&!b.hidden){hideChat();return}open1.call(this,e)};
-function sync(){var on=!b.hidden;f.setAttribute('aria-expanded',on?'true':'false');document.body.classList.toggle('docked',on&&matchMedia('(min-width:1100px)').matches);
-b.classList.toggle('fresh',!log.querySelector('.me'));var ql=b.querySelector('.bot-qh span');if(ql)ql.textContent=b.classList.contains('fresh')?'More questions':'Quick questions';setTimeout(placeHelp,30)}
+function qlabel(){var s=b.querySelector('.bot-qh span');if(!s)return;var o=b.querySelector('.bot-o'),op=o&&o.classList.contains('qopen');s.textContent=b.classList.contains('fresh')?(op?"Can't find yours? Just type it below":'More questions'):'Quick questions'}
+b.addEventListener('click',function(e){if(e.target.closest('.bot-qh'))setTimeout(qlabel,0)});
+/* phone: the page behind the chat stays still while the chat scrolls */
+var lockY=0,locked=false;
+function lock(on){var small=matchMedia('(max-width:800px)').matches;if(on&&small&&!locked){lockY=window.scrollY;document.documentElement.style.scrollBehavior='auto';document.body.style.top=-lockY+'px';document.body.classList.add('chat-lock');locked=true}else if((!on||!small)&&locked){document.body.classList.remove('chat-lock');document.body.style.top='';window.scrollTo(0,lockY);document.documentElement.style.scrollBehavior='';locked=false}}
+function sync(){var on=!b.hidden;lock(on);f.setAttribute('aria-expanded',on?'true':'false');document.body.classList.toggle('docked',on&&matchMedia('(min-width:1100px)').matches);
+b.classList.toggle('fresh',!log.querySelector('.me'));qlabel();setTimeout(placeHelp,30)}
 new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(sync).observe(log,{childList:true});
 addEventListener('resize',sync);sync();
